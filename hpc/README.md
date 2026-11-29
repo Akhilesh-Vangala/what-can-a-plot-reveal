@@ -5,12 +5,12 @@ B2 (ResNet-18) and B3 (ConvNeXt-Tiny). Everything else runs on a CPU and is re-s
 
 | Run | Hardware | Software |
 |---|---|---|
-| Confirmatory study (Oct 2026) | 48-CPU nodes; 1 × A100 40 GB per GPU job | Singularity overlay with Miniforge; vLLM environment from `setup_vllm.sh` |
-| Added real-world cases, prompt variants, 40-item re-read check (Nov 2026) | 1 × L40S 48 GB per GPU job | vLLM 0.34.0, torch 2.14.0+cu130, transformers 5.22.2 (`setup_vllm.sh` prints the versions) |
+| Confirmatory study and the remaining reader tasks (2026-10-12 to 2026-11-14) | 48-CPU nodes; 1 × A100 40 GB per GPU job | Singularity overlay with Miniforge; vLLM environment from `setup_vllm.sh` |
+| Added real-world cases, prompt variants, 40-item re-read check (2026-11-28/29) | 1 × L40S 48 GB per GPU job | vLLM 0.34.0, torch 2.14.0+cu130, transformers 5.22.2 (recorded at install time; `setup_vllm.sh` installs the latest vLLM and prints its version) |
 
 ## Workflow
-1. `bash hpc/make_bundle.sh` → `visml_bundle.zip`: all code, all job scripts (generated from one template by
-   `make_jobs.py`) and a VERSION stamp.
+1. `bash hpc/make_bundle.sh` → `visml_bundle.zip`: the code the cluster jobs run, all job scripts (generated from
+   one template by `make_jobs.py`) and a VERSION stamp.
 2. Copy `visml_bundle.zip` to `~/visml_hpc` on the cluster.
 3. `unzip -oq ~/visml_hpc/visml_bundle.zip -d $SCRATCH/visml/code && bash $SCRATCH/visml/code/hpc/run_stage.sh <stage>`
 4. Copy the stage's outputs (reader answers `responses_*.jsonl`, benchmark results) back into `code/runs/<run>/` and
@@ -40,12 +40,12 @@ If Apptainer refuses a writable overlay during setup ("upper dir ... not writabl
 | Stage | What it runs |
 |---|---|
 | `check` | inputs and queue |
-| `confirm` | the confirmatory study: both data sources, benchmarks, all readers, controls, interventions (chained jobs) |
+| `confirm` | the confirmatory study: both data sources, benchmarks, readers (all five on simulated data, three on MagicTelescope; the other two in `finish_real`), controls, interventions (chained jobs) |
 | `interventions [RUN]` | evidence badges and companion views, benchmark and readers |
 | `positive` | positive control (blatant failures) and value-reading probe |
 | `realworld` | real-world check: transfer of the evidential map, five readers |
 | `realworld_more` | added real-world cases: transfer of the map (counts and proportions), five readers on the unanswered items (7-way diagnosis and value extraction) |
-| `variants` | prompt variants (paraphrase, describe-first) on the confirmatory synthetic items, the three control readers |
+| `variants` | prompt variants (paraphrase, describe-first) on the confirmatory synthetic items, the three control readers. Qwen2.5-VL-32B's describe-first items were re-run with `VISML_DESCRIBE_MAX_TOKENS=1500` and tag `describe1500` |
 | `rtr` | read-then-reason: value extraction by the readers, fixed-rule diagnosis |
 | `sets_annotated` | values-printed designs for the readers; multi-plot benchmark |
 | `review` | kernel two-sample tests, stronger image benchmark B3 (both runs), binary and 2AFC reader tasks (synthetic) |
