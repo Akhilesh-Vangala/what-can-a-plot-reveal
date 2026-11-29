@@ -1,0 +1,16 @@
+# Python 3.13. With these versions every stored report and figure is reproduced exactly (README, "Reproducing").
+numpy==2.1.3
+pandas==2.2.3
+scikit-learn==1.6.1
+scipy>=1.15.2,<1.16
+statsmodels==0.14.4
+matplotlib==3.10.0
+joblib
+pillow
+
+# Optional, not installed by default:
+#   frontier reader (code/claude_read.py, Anthropic Message Batches API):   pip install "anthropic>=2.0"
+#   image benchmarks B2/B3 on the cluster (hpc/b2_resnet.py, hpc/b3_convnext.py):   pip install torch torchvision
+#   open readers on the cluster: a separate vLLM environment (hpc/setup_vllm.sh)
+#   mixed-effects model (code/glmm.R): R with lme4 and jsonlite, e.g.
+#     conda create -y -p ~/.venvs/visml-r -c conda-forge r-base=4.4 r-lme4 r-jsonlite
