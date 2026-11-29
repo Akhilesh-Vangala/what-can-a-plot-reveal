@@ -10,10 +10,10 @@ sets: the diagnosis benchmark (same families, validation selection and prior cor
       common dashboards. Per set: balanced accuracy, per-failure recall, and per-failure detection AUC (healthy vs
       that failure, from the class probabilities).
 """
+import argparse
 import itertools
 import json
 import pathlib
-import sys
 
 import numpy as np
 from joblib import Parallel, delayed
@@ -84,6 +84,9 @@ def sets(run, jobs=24):
 
 
 if __name__ == "__main__":
-    mode, run = sys.argv[1], sys.argv[2]
-    jobs = int(next((a.split("=")[1] for a in sys.argv if a.startswith("--jobs=")), 24))
-    ann(run) if mode == "ann" else sets(run, jobs)
+    ap = argparse.ArgumentParser(description="Plot-set benchmark (sets) or values-printed designs (ann).")
+    ap.add_argument("mode", choices=["sets", "ann"])
+    ap.add_argument("run")
+    ap.add_argument("--jobs", type=int, default=24)
+    args = ap.parse_args()
+    ann(args.run) if args.mode == "ann" else sets(args.run, args.jobs)

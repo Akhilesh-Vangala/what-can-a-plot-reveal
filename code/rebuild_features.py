@@ -8,10 +8,10 @@ model is checked against two stored records of the original run: its deployment 
 and its plotted values (rtr_values.json, written from the original features.npz; equal up to 1e-12, i.e. floating-point
 rounding of values derived on another CPU). Any mismatch stops the script.
 """
+import argparse
 import json
 import pathlib
 import re
-import sys
 
 import numpy as np
 from joblib import Parallel, delayed
@@ -71,6 +71,10 @@ def main(run, src, jobs=8, limit=None):
 
 
 if __name__ == "__main__":
-    a = [x for x in sys.argv[1:] if not x.startswith("--")]
-    o = dict(x.lstrip("-").split("=") for x in sys.argv[1:] if x.startswith("--"))
-    main(a[0], a[1], int(o.get("jobs", 8)), int(o["limit"]) if "limit" in o else None)
+    ap = argparse.ArgumentParser(description="Rebuild a run's plotted values from seeds and verify them.")
+    ap.add_argument("run")
+    ap.add_argument("source")
+    ap.add_argument("--jobs", type=int, default=8)
+    ap.add_argument("--limit", type=int)
+    args = ap.parse_args()
+    main(args.run, args.source, args.jobs, args.limit)
