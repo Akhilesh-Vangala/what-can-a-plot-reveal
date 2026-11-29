@@ -79,7 +79,7 @@ def rorder(name):
 
 
 def save(fig, name):
-    fig.savefig(HERE / f"{name}.pdf", bbox_inches="tight", pad_inches=0.01)
+    fig.savefig(HERE / f"{name}.pdf", bbox_inches="tight", pad_inches=0.01, metadata={"CreationDate": None})  # reproducible
     fig.savefig(HERE / f"{name}.png", dpi=300, bbox_inches="tight", pad_inches=0.01)
     plt.close(fig)
     print("wrote", name)
