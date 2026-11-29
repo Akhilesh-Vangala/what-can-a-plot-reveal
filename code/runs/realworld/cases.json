@@ -1,0 +1,312 @@
+{
+ "elec_shift": {
+  "dataset": "electricity",
+  "failure": "distribution_shift",
+  "mechanism": "train on the earliest half of the dates, test on the latest quarter",
+  "reference": "temporal concept drift (Gama et al. 2014)",
+  "statistic": "val_minus_test_acc",
+  "failure_median": 0.08499997854232788,
+  "control_median": 0.0065000057220458984,
+  "verified": true
+ },
+ "bank_shift": {
+  "dataset": "bank-marketing",
+  "failure": "distribution_shift",
+  "mechanism": "rows are in time order: train on the first half, test on the last quarter",
+  "reference": "temporal shift in the bank-marketing campaign data (Moro et al. 2014)",
+  "statistic": "val_minus_test_acc",
+  "failure_median": 0.22499999403953552,
+  "control_median": 0.003999978303909302,
+  "verified": true
+ },
+ "mammo_imb": {
+  "dataset": "mammography",
+  "failure": "class_imbalance",
+  "mechanism": "natural 2.3% positive rate",
+  "reference": "natural class imbalance",
+  "statistic": "pos_rate",
+  "failure_median": 0.023255813953488372,
+  "control_median": 0.5,
+  "verified": true
+ },
+ "ozone_imb": {
+  "dataset": "ozone-level-8hr",
+  "failure": "class_imbalance",
+  "mechanism": "natural 6.3% positive rate",
+  "reference": "natural class imbalance",
+  "statistic": "pos_rate",
+  "failure_median": 0.06315789473684211,
+  "control_median": 0.515625,
+  "verified": true
+ },
+ "pc1_imb": {
+  "dataset": "pc1",
+  "failure": "class_imbalance",
+  "mechanism": "natural 6.9% positive rate (software defects)",
+  "reference": "natural class imbalance",
+  "statistic": "pos_rate",
+  "failure_median": 0.07379518072289157,
+  "control_median": 0.4891304347826087,
+  "verified": true
+ },
+ "kc1_miscal": {
+  "dataset": "kc1",
+  "failure": "miscalibration",
+  "mechanism": "minority class oversampled to 50% in training only",
+  "reference": "resampling miscalibrates probabilities (Xenopoulos et al. 2022, Fig. 8)",
+  "statistic": "ece_excess",
+  "failure_median": 0.1797488760513981,
+  "control_median": 0.011553990908325911,
+  "verified": true
+ },
+ "bank_miscal": {
+  "dataset": "bank-marketing",
+  "failure": "miscalibration",
+  "mechanism": "minority class oversampled to 50% in training only",
+  "reference": "resampling miscalibrates probabilities (Xenopoulos et al. 2022, Fig. 8)",
+  "statistic": "ece_excess",
+  "failure_median": 0.11423479199889237,
+  "control_median": 0.0046800027196558696,
+  "verified": true
+ },
+ "ozone_leak": {
+  "dataset": "ozone-level-8hr",
+  "failure": "data_leakage",
+  "mechanism": "minority oversampled BEFORE the train/val/test split",
+  "reference": "overlap leakage (Yang et al. ASE 2022)",
+  "statistic": "test_minus_deploy_auc",
+  "failure_median": 0.08070195734758034,
+  "control_median": 0.02461571806349172,
+  "verified": true
+ },
+ "madelon_leak": {
+  "dataset": "madelon",
+  "failure": "data_leakage",
+  "mechanism": "top-20 features selected on ALL data (incl. test) before splitting",
+  "reference": "feature-selection leakage (Hastie et al., ESL 7.10.2; Yang et al. ASE 2022)",
+  "statistic": "test_minus_deploy_auc",
+  "failure_median": 0.012484920075984007,
+  "control_median": -0.003000916587653002,
+  "verified": false
+ },
+ "elec_overfit": {
+  "dataset": "electricity",
+  "failure": "overfitting",
+  "mechanism": "256-unit network, no regularization, 300 training rows",
+  "reference": "overparameterized model on small data",
+  "statistic": "val_loss_rise",
+  "failure_median": 0.9514719247817993,
+  "control_median": 0.0,
+  "verified": true
+ },
+ "diabetes_overfit": {
+  "dataset": "diabetes",
+  "failure": "overfitting",
+  "mechanism": "256-unit network, no regularization, 400 training rows",
+  "reference": "overparameterized model on small data",
+  "statistic": "val_loss_rise",
+  "failure_median": 1.1001679301261902,
+  "control_median": 1.1980533599853516e-05,
+  "verified": true
+ },
+ "eeg_shift": {
+  "dataset": "eeg-eye-state",
+  "failure": "distribution_shift",
+  "mechanism": "one continuous EEG recording in time order: train on the first half, test on the last quarter",
+  "reference": "temporal non-stationarity (Gama et al. 2014); time order documented with the data (Roesler & Suendermann 2013)",
+  "statistic": "val_minus_test_acc",
+  "failure_median": 0.4255000203847885,
+  "control_median": -0.004499971866607666,
+  "verified": true
+ },
+ "airlines_shift": {
+  "dataset": "airlines",
+  "failure": "distribution_shift",
+  "mechanism": "flights in date order (about one month): train on the first half, test on the last quarter",
+  "reference": "concept drift in the airline-delay stream (Ikonomovska et al. 2011; Gama et al. 2014)",
+  "statistic": "val_minus_test_acc",
+  "failure_median": 0.08799999952316284,
+  "control_median": 0.005000025033950806,
+  "verified": true
+ },
+ "ozone_shift": {
+  "dataset": "ozone-level-8hr",
+  "failure": "distribution_shift",
+  "mechanism": "days in date order (1998-2004): train on the first half, test on the last quarter",
+  "reference": "temporal concept drift (Gama et al. 2014)",
+  "statistic": "val_minus_test_acc",
+  "failure_median": -0.016370564699172974,
+  "control_median": 0.0051801204681396484,
+  "verified": false
+ },
+ "covtype_shift": {
+  "dataset": "covertype",
+  "failure": "distribution_shift",
+  "mechanism": "trained in one wilderness area (Rawah), deployed in another (Comanche Peak)",
+  "reference": "dataset shift between locations (Quinonero-Candela et al. 2009); areas as in Blackard & Dean 1999",
+  "statistic": "val_minus_test_acc",
+  "failure_median": 0.1745000183582306,
+  "control_median": 0.00550001859664917,
+  "verified": true
+ },
+ "wilt_imb": {
+  "dataset": "wilt",
+  "failure": "class_imbalance",
+  "mechanism": "natural 5.4% positive rate (diseased trees)",
+  "reference": "natural class imbalance",
+  "statistic": "pos_rate",
+  "failure_median": 0.05478980013783598,
+  "control_median": 0.5,
+  "verified": true
+ },
+ "coil_imb": {
+  "dataset": "coil2000",
+  "failure": "class_imbalance",
+  "mechanism": "natural 6.0% positive rate (caravan insurance holders)",
+  "reference": "natural class imbalance",
+  "statistic": "pos_rate",
+  "failure_median": 0.06008146639511201,
+  "control_median": 0.5071225071225072,
+  "verified": true
+ },
+ "pc4_imb": {
+  "dataset": "pc4",
+  "failure": "class_imbalance",
+  "mechanism": "natural 12.2% positive rate (software defects)",
+  "reference": "natural class imbalance",
+  "statistic": "pos_rate",
+  "failure_median": 0.11899313501144165,
+  "control_median": 0.5047169811320755,
+  "verified": true
+ },
+ "mammo_miscal": {
+  "dataset": "mammography",
+  "failure": "miscalibration",
+  "mechanism": "minority class oversampled to 50% in training only",
+  "reference": "resampling miscalibrates probabilities (Xenopoulos et al. 2022, Fig. 8)",
+  "statistic": "ece_excess",
+  "failure_median": 0.08773182308238328,
+  "control_median": 0.0009855185146709577,
+  "verified": true
+ },
+ "ozone_miscal": {
+  "dataset": "ozone-level-8hr",
+  "failure": "miscalibration",
+  "mechanism": "minority class oversampled to 50% in training only",
+  "reference": "resampling miscalibrates probabilities (Xenopoulos et al. 2022, Fig. 8)",
+  "statistic": "ece_excess",
+  "failure_median": 0.047904843994545934,
+  "control_median": 0.011370450948159002,
+  "verified": true
+ },
+ "wilt_miscal": {
+  "dataset": "wilt",
+  "failure": "miscalibration",
+  "mechanism": "minority class oversampled to 50% in training only",
+  "reference": "resampling miscalibrates probabilities (Xenopoulos et al. 2022, Fig. 8)",
+  "statistic": "ece_excess",
+  "failure_median": 0.023834276001367675,
+  "control_median": 0.0035653181998392307,
+  "verified": false
+ },
+ "coil_miscal": {
+  "dataset": "coil2000",
+  "failure": "miscalibration",
+  "mechanism": "minority class oversampled to 50% in training only",
+  "reference": "resampling miscalibrates probabilities (Xenopoulos et al. 2022, Fig. 8)",
+  "statistic": "ece_excess",
+  "failure_median": 0.09828431919222398,
+  "control_median": 0.05174242301593042,
+  "verified": true
+ },
+ "mammo_leak": {
+  "dataset": "mammography",
+  "failure": "data_leakage",
+  "mechanism": "minority oversampled BEFORE the train/val/test split",
+  "reference": "overlap leakage (Yang et al. ASE 2022)",
+  "statistic": "test_minus_deploy_auc",
+  "failure_median": -0.0033606901161551406,
+  "control_median": -0.032741632994572334,
+  "verified": false
+ },
+ "pc1_leak": {
+  "dataset": "pc1",
+  "failure": "data_leakage",
+  "mechanism": "minority oversampled BEFORE the train/val/test split",
+  "reference": "overlap leakage (Yang et al. ASE 2022)",
+  "statistic": "test_minus_deploy_auc",
+  "failure_median": 0.08387566522221773,
+  "control_median": -0.0020348040486113383,
+  "verified": true
+ },
+ "kc1_leak": {
+  "dataset": "kc1",
+  "failure": "data_leakage",
+  "mechanism": "minority oversampled BEFORE the train/val/test split",
+  "reference": "overlap leakage (Yang et al. ASE 2022)",
+  "statistic": "test_minus_deploy_auc",
+  "failure_median": 0.03164850023176041,
+  "control_median": -0.004305556466006999,
+  "verified": true
+ },
+ "wilt_leak": {
+  "dataset": "wilt",
+  "failure": "data_leakage",
+  "mechanism": "minority oversampled BEFORE the train/val/test split",
+  "reference": "overlap leakage (Yang et al. ASE 2022)",
+  "statistic": "test_minus_deploy_auc",
+  "failure_median": 0.00039111617194514947,
+  "control_median": -0.0008012557258035291,
+  "verified": false
+ },
+ "pc4_leak": {
+  "dataset": "pc4",
+  "failure": "data_leakage",
+  "mechanism": "minority oversampled BEFORE the train/val/test split",
+  "reference": "overlap leakage (Yang et al. ASE 2022)",
+  "statistic": "test_minus_deploy_auc",
+  "failure_median": 0.04956542559878263,
+  "control_median": 0.01936358389859022,
+  "verified": true
+ },
+ "creditg_overfit": {
+  "dataset": "credit-g",
+  "failure": "overfitting",
+  "mechanism": "256-unit network, no regularization, 400 training rows",
+  "reference": "overparameterized model on small data",
+  "statistic": "val_loss_rise",
+  "failure_median": 1.413438320159912,
+  "control_median": 0.002668708562850952,
+  "verified": true
+ },
+ "blood_overfit": {
+  "dataset": "blood-transfusion-service-center",
+  "failure": "overfitting",
+  "mechanism": "256-unit network, no regularization, 400 training rows",
+  "reference": "overparameterized model on small data",
+  "statistic": "val_loss_rise",
+  "failure_median": 0.13171608746051788,
+  "control_median": 0.0,
+  "verified": true
+ },
+ "qsar_overfit": {
+  "dataset": "qsar-biodeg",
+  "failure": "overfitting",
+  "mechanism": "256-unit network, no regularization, 400 training rows",
+  "reference": "overparameterized model on small data",
+  "statistic": "val_loss_rise",
+  "failure_median": 0.7035384178161621,
+  "control_median": 0.0,
+  "verified": true
+ },
+ "spam_overfit": {
+  "dataset": "spambase",
+  "failure": "overfitting",
+  "mechanism": "256-unit network, no regularization, 400 training rows",
+  "reference": "overparameterized model on small data",
+  "statistic": "val_loss_rise",
+  "failure_median": 0.6543446779251099,
+  "control_median": 0.0,
+  "verified": true
+ }
+}

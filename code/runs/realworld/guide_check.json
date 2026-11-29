@@ -1,0 +1,1258 @@
+[
+ {
+  "case": "elec_shift",
+  "failure": "distribution_shift",
+  "kind": "diagnoses",
+  "recommended": {
+   "plot": "rel_n",
+   "auc": 1.0,
+   "names": 0.9
+  },
+  "recommended_prop": {
+   "plot": "rel_n",
+   "auc": 1.0,
+   "names": 0.9
+  },
+  "readers_on_recommended": 0,
+  "cannot_show": [
+   {
+    "plot": "lc_loss",
+    "auc": 0.422,
+    "names": 0.0
+   },
+   {
+    "plot": "lc_acc",
+    "auc": 0.5,
+    "names": 0.0
+   }
+  ],
+  "dashboard": [
+   {
+    "plot": "lc_loss",
+    "auc": 0.422,
+    "names": 0.0
+   },
+   {
+    "plot": "cm",
+    "auc": 0.963,
+    "names": 0.75
+   },
+   {
+    "plot": "roc",
+    "auc": 0.982,
+    "names": 0.8
+   }
+  ]
+ },
+ {
+  "case": "bank_shift",
+  "failure": "distribution_shift",
+  "kind": "diagnoses",
+  "recommended": {
+   "plot": "rel_n",
+   "auc": 0.98,
+   "names": 0.85
+  },
+  "recommended_prop": {
+   "plot": "rel_n",
+   "auc": 0.98,
+   "names": 0.6
+  },
+  "readers_on_recommended": 0,
+  "cannot_show": [
+   {
+    "plot": "lc_loss",
+    "auc": 0.375,
+    "names": 0.0
+   },
+   {
+    "plot": "lc_acc",
+    "auc": 1.0,
+    "names": 0.0
+   }
+  ],
+  "dashboard": [
+   {
+    "plot": "lc_loss",
+    "auc": 0.375,
+    "names": 0.0
+   },
+   {
+    "plot": "cm",
+    "auc": 0.997,
+    "names": 0.05
+   },
+   {
+    "plot": "roc",
+    "auc": 1.0,
+    "names": 1.0
+   }
+  ]
+ },
+ {
+  "case": "mammo_imb",
+  "failure": "class_imbalance",
+  "kind": "diagnoses",
+  "recommended": {
+   "plot": "cm",
+   "auc": 1.0,
+   "names": 1.0
+  },
+  "recommended_prop": {
+   "plot": "cm",
+   "auc": 1.0,
+   "names": 1.0
+  },
+  "readers_on_recommended": 1,
+  "cannot_show": [
+   {
+    "plot": "lc_loss",
+    "auc": 0.915,
+    "names": 0.1
+   }
+  ],
+  "dashboard": [
+   {
+    "plot": "lc_loss",
+    "auc": 0.915,
+    "names": 0.1
+   },
+   {
+    "plot": "cm",
+    "auc": 1.0,
+    "names": 1.0
+   },
+   {
+    "plot": "roc",
+    "auc": 0.325,
+    "names": 0.15
+   }
+  ]
+ },
+ {
+  "case": "ozone_imb",
+  "failure": "class_imbalance",
+  "kind": "diagnoses",
+  "recommended": {
+   "plot": "cm",
+   "auc": 1.0,
+   "names": 1.0
+  },
+  "recommended_prop": {
+   "plot": "cm",
+   "auc": 1.0,
+   "names": 1.0
+  },
+  "readers_on_recommended": 0,
+  "cannot_show": [
+   {
+    "plot": "lc_loss",
+    "auc": 0.603,
+    "names": 0.1
+   }
+  ],
+  "dashboard": [
+   {
+    "plot": "lc_loss",
+    "auc": 0.603,
+    "names": 0.1
+   },
+   {
+    "plot": "cm",
+    "auc": 1.0,
+    "names": 1.0
+   },
+   {
+    "plot": "roc",
+    "auc": 0.643,
+    "names": 0.05
+   }
+  ]
+ },
+ {
+  "case": "pc1_imb",
+  "failure": "class_imbalance",
+  "kind": "diagnoses",
+  "recommended": {
+   "plot": "cm",
+   "auc": 1.0,
+   "names": 1.0
+  },
+  "recommended_prop": {
+   "plot": "cm",
+   "auc": 1.0,
+   "names": 1.0
+  },
+  "readers_on_recommended": 0,
+  "cannot_show": [
+   {
+    "plot": "lc_loss",
+    "auc": 0.98,
+    "names": 0.4
+   }
+  ],
+  "dashboard": [
+   {
+    "plot": "lc_loss",
+    "auc": 0.98,
+    "names": 0.4
+   },
+   {
+    "plot": "cm",
+    "auc": 1.0,
+    "names": 1.0
+   },
+   {
+    "plot": "roc",
+    "auc": 0.611,
+    "names": 0.0
+   }
+  ]
+ },
+ {
+  "case": "kc1_miscal",
+  "failure": "miscalibration",
+  "kind": "detects only",
+  "recommended": {
+   "plot": "rel_n",
+   "auc": 0.777,
+   "names": 0.0
+  },
+  "recommended_prop": {
+   "plot": "rel_n",
+   "auc": 0.742,
+   "names": 0.0
+  },
+  "readers_on_recommended": 0,
+  "cannot_show": [
+   {
+    "plot": "lc_loss",
+    "auc": 1.0,
+    "names": 0.0
+   },
+   {
+    "plot": "lc_acc",
+    "auc": 0.933,
+    "names": 0.0
+   },
+   {
+    "plot": "cm",
+    "auc": 1.0,
+    "names": 0.0
+   },
+   {
+    "plot": "cm_norm",
+    "auc": 0.444,
+    "names": 0.0
+   },
+   {
+    "plot": "roc",
+    "auc": 0.24,
+    "names": 0.0
+   },
+   {
+    "plot": "pr",
+    "auc": 0.52,
+    "names": 0.0
+   }
+  ],
+  "dashboard": [
+   {
+    "plot": "lc_loss",
+    "auc": 1.0,
+    "names": 0.0
+   },
+   {
+    "plot": "cm",
+    "auc": 1.0,
+    "names": 0.0
+   },
+   {
+    "plot": "roc",
+    "auc": 0.24,
+    "names": 0.0
+   }
+  ]
+ },
+ {
+  "case": "bank_miscal",
+  "failure": "miscalibration",
+  "kind": "detects only",
+  "recommended": {
+   "plot": "rel_n",
+   "auc": 0.748,
+   "names": 0.0
+  },
+  "recommended_prop": {
+   "plot": "rel_n",
+   "auc": 0.755,
+   "names": 0.0
+  },
+  "readers_on_recommended": 0,
+  "cannot_show": [
+   {
+    "plot": "lc_loss",
+    "auc": 0.405,
+    "names": 0.0
+   },
+   {
+    "plot": "lc_acc",
+    "auc": 0.728,
+    "names": 0.05
+   },
+   {
+    "plot": "cm",
+    "auc": 0.954,
+    "names": 0.0
+   },
+   {
+    "plot": "cm_norm",
+    "auc": 0.239,
+    "names": 0.0
+   },
+   {
+    "plot": "roc",
+    "auc": 0.633,
+    "names": 0.0
+   },
+   {
+    "plot": "pr",
+    "auc": 0.402,
+    "names": 0.0
+   }
+  ],
+  "dashboard": [
+   {
+    "plot": "lc_loss",
+    "auc": 0.405,
+    "names": 0.0
+   },
+   {
+    "plot": "cm",
+    "auc": 0.954,
+    "names": 0.0
+   },
+   {
+    "plot": "roc",
+    "auc": 0.633,
+    "names": 0.0
+   }
+  ]
+ },
+ {
+  "case": "ozone_leak",
+  "failure": "data_leakage",
+  "kind": "diagnoses",
+  "recommended": {
+   "plot": "pr",
+   "auc": 0.532,
+   "names": 0.65
+  },
+  "recommended_prop": {
+   "plot": "pr",
+   "auc": 0.532,
+   "names": 0.65
+  },
+  "readers_on_recommended": 0,
+  "cannot_show": [],
+  "dashboard": [
+   {
+    "plot": "lc_loss",
+    "auc": 0.318,
+    "names": 0.95
+   },
+   {
+    "plot": "cm",
+    "auc": 1.0,
+    "names": 1.0
+   },
+   {
+    "plot": "roc",
+    "auc": 0.97,
+    "names": 0.35
+   }
+  ]
+ },
+ {
+  "case": "elec_overfit",
+  "failure": "overfitting",
+  "kind": "diagnoses",
+  "recommended": {
+   "plot": "lc_loss",
+   "auc": 0.975,
+   "names": 0.9
+  },
+  "recommended_prop": {
+   "plot": "lc_loss",
+   "auc": 0.975,
+   "names": 0.9
+  },
+  "readers_on_recommended": 1,
+  "cannot_show": [
+   {
+    "plot": "cm",
+    "auc": 0.44,
+    "names": 0.0
+   },
+   {
+    "plot": "cm_norm",
+    "auc": 0.425,
+    "names": 0.0
+   },
+   {
+    "plot": "roc",
+    "auc": 0.524,
+    "names": 0.0
+   },
+   {
+    "plot": "pr",
+    "auc": 0.505,
+    "names": 0.0
+   }
+  ],
+  "dashboard": [
+   {
+    "plot": "lc_loss",
+    "auc": 0.975,
+    "names": 0.9
+   },
+   {
+    "plot": "cm",
+    "auc": 0.44,
+    "names": 0.0
+   },
+   {
+    "plot": "roc",
+    "auc": 0.524,
+    "names": 0.0
+   }
+  ]
+ },
+ {
+  "case": "diabetes_overfit",
+  "failure": "overfitting",
+  "kind": "diagnoses",
+  "recommended": {
+   "plot": "lc_loss",
+   "auc": 0.948,
+   "names": 0.9
+  },
+  "recommended_prop": {
+   "plot": "lc_loss",
+   "auc": 0.948,
+   "names": 0.9
+  },
+  "readers_on_recommended": 0,
+  "cannot_show": [
+   {
+    "plot": "cm",
+    "auc": 0.69,
+    "names": 0.0
+   },
+   {
+    "plot": "cm_norm",
+    "auc": 0.672,
+    "names": 0.0
+   },
+   {
+    "plot": "roc",
+    "auc": 0.544,
+    "names": 0.0
+   },
+   {
+    "plot": "pr",
+    "auc": 0.555,
+    "names": 0.0
+   }
+  ],
+  "dashboard": [
+   {
+    "plot": "lc_loss",
+    "auc": 0.948,
+    "names": 0.9
+   },
+   {
+    "plot": "cm",
+    "auc": 0.69,
+    "names": 0.0
+   },
+   {
+    "plot": "roc",
+    "auc": 0.544,
+    "names": 0.0
+   }
+  ]
+ },
+ {
+  "case": "eeg_shift",
+  "failure": "distribution_shift",
+  "kind": "diagnoses",
+  "recommended": {
+   "plot": "rel_n",
+   "auc": 1.0,
+   "names": 1.0
+  },
+  "recommended_prop": {
+   "plot": "rel_n",
+   "auc": 1.0,
+   "names": 1.0
+  },
+  "readers_on_recommended": 0,
+  "cannot_show": [
+   {
+    "plot": "lc_loss",
+    "auc": 0.265,
+    "names": 0.0
+   },
+   {
+    "plot": "lc_acc",
+    "auc": 0.537,
+    "names": 0.15
+   }
+  ],
+  "dashboard": [
+   {
+    "plot": "lc_loss",
+    "auc": 0.265,
+    "names": 0.0
+   },
+   {
+    "plot": "cm",
+    "auc": 1.0,
+    "names": 1.0
+   },
+   {
+    "plot": "roc",
+    "auc": 1.0,
+    "names": 1.0
+   }
+  ]
+ },
+ {
+  "case": "airlines_shift",
+  "failure": "distribution_shift",
+  "kind": "diagnoses",
+  "recommended": {
+   "plot": "rel_n",
+   "auc": 0.273,
+   "names": 0.9
+  },
+  "recommended_prop": {
+   "plot": "rel_n",
+   "auc": 0.273,
+   "names": 0.7
+  },
+  "readers_on_recommended": 0,
+  "cannot_show": [
+   {
+    "plot": "lc_loss",
+    "auc": 0.42,
+    "names": 0.0
+   },
+   {
+    "plot": "lc_acc",
+    "auc": 0.135,
+    "names": 0.15
+   }
+  ],
+  "dashboard": [
+   {
+    "plot": "lc_loss",
+    "auc": 0.42,
+    "names": 0.0
+   },
+   {
+    "plot": "cm",
+    "auc": 0.825,
+    "names": 1.0
+   },
+   {
+    "plot": "roc",
+    "auc": 0.55,
+    "names": 1.0
+   }
+  ]
+ },
+ {
+  "case": "covtype_shift",
+  "failure": "distribution_shift",
+  "kind": "diagnoses",
+  "recommended": {
+   "plot": "rel_n",
+   "auc": 1.0,
+   "names": 0.5
+  },
+  "recommended_prop": {
+   "plot": "rel_n",
+   "auc": 1.0,
+   "names": 0.5
+  },
+  "readers_on_recommended": 0,
+  "cannot_show": [
+   {
+    "plot": "lc_loss",
+    "auc": 0.492,
+    "names": 0.0
+   },
+   {
+    "plot": "lc_acc",
+    "auc": 0.762,
+    "names": 0.05
+   }
+  ],
+  "dashboard": [
+   {
+    "plot": "lc_loss",
+    "auc": 0.492,
+    "names": 0.0
+   },
+   {
+    "plot": "cm",
+    "auc": 0.988,
+    "names": 1.0
+   },
+   {
+    "plot": "roc",
+    "auc": 1.0,
+    "names": 1.0
+   }
+  ]
+ },
+ {
+  "case": "wilt_imb",
+  "failure": "class_imbalance",
+  "kind": "diagnoses",
+  "recommended": {
+   "plot": "cm",
+   "auc": 1.0,
+   "names": 1.0
+  },
+  "recommended_prop": {
+   "plot": "cm",
+   "auc": 1.0,
+   "names": 1.0
+  },
+  "readers_on_recommended": 0,
+  "cannot_show": [
+   {
+    "plot": "lc_loss",
+    "auc": 0.915,
+    "names": 0.15
+   }
+  ],
+  "dashboard": [
+   {
+    "plot": "lc_loss",
+    "auc": 0.915,
+    "names": 0.15
+   },
+   {
+    "plot": "cm",
+    "auc": 1.0,
+    "names": 1.0
+   },
+   {
+    "plot": "roc",
+    "auc": 0.468,
+    "names": 0.0
+   }
+  ]
+ },
+ {
+  "case": "coil_imb",
+  "failure": "class_imbalance",
+  "kind": "diagnoses",
+  "recommended": {
+   "plot": "cm",
+   "auc": 1.0,
+   "names": 1.0
+  },
+  "recommended_prop": {
+   "plot": "cm",
+   "auc": 1.0,
+   "names": 1.0
+  },
+  "readers_on_recommended": 0,
+  "cannot_show": [
+   {
+    "plot": "lc_loss",
+    "auc": 0.333,
+    "names": 0.7
+   }
+  ],
+  "dashboard": [
+   {
+    "plot": "lc_loss",
+    "auc": 0.333,
+    "names": 0.7
+   },
+   {
+    "plot": "cm",
+    "auc": 1.0,
+    "names": 1.0
+   },
+   {
+    "plot": "roc",
+    "auc": 0.421,
+    "names": 0.0
+   }
+  ]
+ },
+ {
+  "case": "pc4_imb",
+  "failure": "class_imbalance",
+  "kind": "diagnoses",
+  "recommended": {
+   "plot": "cm",
+   "auc": 1.0,
+   "names": 1.0
+  },
+  "recommended_prop": {
+   "plot": "cm",
+   "auc": 1.0,
+   "names": 1.0
+  },
+  "readers_on_recommended": 0,
+  "cannot_show": [
+   {
+    "plot": "lc_loss",
+    "auc": 0.642,
+    "names": 0.15
+   }
+  ],
+  "dashboard": [
+   {
+    "plot": "lc_loss",
+    "auc": 0.642,
+    "names": 0.15
+   },
+   {
+    "plot": "cm",
+    "auc": 1.0,
+    "names": 1.0
+   },
+   {
+    "plot": "roc",
+    "auc": 0.537,
+    "names": 0.0
+   }
+  ]
+ },
+ {
+  "case": "mammo_miscal",
+  "failure": "miscalibration",
+  "kind": "detects only",
+  "recommended": {
+   "plot": "rel_n",
+   "auc": 0.938,
+   "names": 0.0
+  },
+  "recommended_prop": {
+   "plot": "rel_n",
+   "auc": 0.99,
+   "names": 0.0
+  },
+  "readers_on_recommended": 0,
+  "cannot_show": [
+   {
+    "plot": "lc_loss",
+    "auc": 0.103,
+    "names": 0.0
+   },
+   {
+    "plot": "lc_acc",
+    "auc": 0.347,
+    "names": 0.0
+   },
+   {
+    "plot": "cm",
+    "auc": 0.757,
+    "names": 0.0
+   },
+   {
+    "plot": "cm_norm",
+    "auc": 0.0,
+    "names": 0.0
+   },
+   {
+    "plot": "roc",
+    "auc": 0.497,
+    "names": 0.05
+   },
+   {
+    "plot": "pr",
+    "auc": 0.525,
+    "names": 0.0
+   }
+  ],
+  "dashboard": [
+   {
+    "plot": "lc_loss",
+    "auc": 0.103,
+    "names": 0.0
+   },
+   {
+    "plot": "cm",
+    "auc": 0.757,
+    "names": 0.0
+   },
+   {
+    "plot": "roc",
+    "auc": 0.497,
+    "names": 0.05
+   }
+  ]
+ },
+ {
+  "case": "ozone_miscal",
+  "failure": "miscalibration",
+  "kind": "detects only",
+  "recommended": {
+   "plot": "rel_n",
+   "auc": 0.995,
+   "names": 0.0
+  },
+  "recommended_prop": {
+   "plot": "rel_n",
+   "auc": 0.995,
+   "names": 0.0
+  },
+  "readers_on_recommended": 0,
+  "cannot_show": [
+   {
+    "plot": "lc_loss",
+    "auc": 0.87,
+    "names": 0.05
+   },
+   {
+    "plot": "lc_acc",
+    "auc": 0.735,
+    "names": 0.05
+   },
+   {
+    "plot": "cm",
+    "auc": 0.297,
+    "names": 0.0
+   },
+   {
+    "plot": "cm_norm",
+    "auc": 0.219,
+    "names": 0.0
+   },
+   {
+    "plot": "roc",
+    "auc": 0.57,
+    "names": 0.0
+   },
+   {
+    "plot": "pr",
+    "auc": 0.45,
+    "names": 0.0
+   }
+  ],
+  "dashboard": [
+   {
+    "plot": "lc_loss",
+    "auc": 0.87,
+    "names": 0.05
+   },
+   {
+    "plot": "cm",
+    "auc": 0.297,
+    "names": 0.0
+   },
+   {
+    "plot": "roc",
+    "auc": 0.57,
+    "names": 0.0
+   }
+  ]
+ },
+ {
+  "case": "coil_miscal",
+  "failure": "miscalibration",
+  "kind": "detects only",
+  "recommended": {
+   "plot": "rel_n",
+   "auc": 0.698,
+   "names": 0.0
+  },
+  "recommended_prop": {
+   "plot": "rel_n",
+   "auc": 0.715,
+   "names": 0.0
+  },
+  "readers_on_recommended": 0,
+  "cannot_show": [
+   {
+    "plot": "lc_loss",
+    "auc": 0.919,
+    "names": 0.8
+   },
+   {
+    "plot": "lc_acc",
+    "auc": 0.695,
+    "names": 0.35
+   },
+   {
+    "plot": "cm",
+    "auc": 0.98,
+    "names": 0.0
+   },
+   {
+    "plot": "cm_norm",
+    "auc": 0.461,
+    "names": 0.0
+   },
+   {
+    "plot": "roc",
+    "auc": 0.505,
+    "names": 0.0
+   },
+   {
+    "plot": "pr",
+    "auc": 0.535,
+    "names": 0.0
+   }
+  ],
+  "dashboard": [
+   {
+    "plot": "lc_loss",
+    "auc": 0.919,
+    "names": 0.8
+   },
+   {
+    "plot": "cm",
+    "auc": 0.98,
+    "names": 0.0
+   },
+   {
+    "plot": "roc",
+    "auc": 0.505,
+    "names": 0.0
+   }
+  ]
+ },
+ {
+  "case": "pc1_leak",
+  "failure": "data_leakage",
+  "kind": "diagnoses",
+  "recommended": {
+   "plot": "pr",
+   "auc": 0.468,
+   "names": 0.1
+  },
+  "recommended_prop": {
+   "plot": "pr",
+   "auc": 0.468,
+   "names": 0.1
+  },
+  "readers_on_recommended": 0,
+  "cannot_show": [],
+  "dashboard": [
+   {
+    "plot": "lc_loss",
+    "auc": 0.0,
+    "names": 0.0
+   },
+   {
+    "plot": "cm",
+    "auc": 0.61,
+    "names": 0.0
+   },
+   {
+    "plot": "roc",
+    "auc": 0.98,
+    "names": 0.0
+   }
+  ]
+ },
+ {
+  "case": "kc1_leak",
+  "failure": "data_leakage",
+  "kind": "diagnoses",
+  "recommended": {
+   "plot": "pr",
+   "auc": 0.0,
+   "names": 0.0
+  },
+  "recommended_prop": {
+   "plot": "pr",
+   "auc": 0.0,
+   "names": 0.0
+  },
+  "readers_on_recommended": 0,
+  "cannot_show": [],
+  "dashboard": [
+   {
+    "plot": "lc_loss",
+    "auc": 0.0,
+    "names": 0.0
+   },
+   {
+    "plot": "cm",
+    "auc": 0.0,
+    "names": 0.0
+   },
+   {
+    "plot": "roc",
+    "auc": 0.892,
+    "names": 0.0
+   }
+  ]
+ },
+ {
+  "case": "pc4_leak",
+  "failure": "data_leakage",
+  "kind": "diagnoses",
+  "recommended": {
+   "plot": "pr",
+   "auc": 0.76,
+   "names": 0.7
+  },
+  "recommended_prop": {
+   "plot": "pr",
+   "auc": 0.76,
+   "names": 0.7
+  },
+  "readers_on_recommended": 0,
+  "cannot_show": [],
+  "dashboard": [
+   {
+    "plot": "lc_loss",
+    "auc": 0.115,
+    "names": 0.15
+   },
+   {
+    "plot": "cm",
+    "auc": 1.0,
+    "names": 0.0
+   },
+   {
+    "plot": "roc",
+    "auc": 0.963,
+    "names": 0.1
+   }
+  ]
+ },
+ {
+  "case": "creditg_overfit",
+  "failure": "overfitting",
+  "kind": "diagnoses",
+  "recommended": {
+   "plot": "lc_loss",
+   "auc": 1.0,
+   "names": 0.0
+  },
+  "recommended_prop": {
+   "plot": "lc_loss",
+   "auc": 1.0,
+   "names": 0.0
+  },
+  "readers_on_recommended": 0,
+  "cannot_show": [
+   {
+    "plot": "cm",
+    "auc": 0.172,
+    "names": 0.0
+   },
+   {
+    "plot": "cm_norm",
+    "auc": 0.085,
+    "names": 0.0
+   },
+   {
+    "plot": "roc",
+    "auc": 0.404,
+    "names": 0.0
+   },
+   {
+    "plot": "pr",
+    "auc": 0.552,
+    "names": 0.0
+   }
+  ],
+  "dashboard": [
+   {
+    "plot": "lc_loss",
+    "auc": 1.0,
+    "names": 0.0
+   },
+   {
+    "plot": "cm",
+    "auc": 0.172,
+    "names": 0.0
+   },
+   {
+    "plot": "roc",
+    "auc": 0.404,
+    "names": 0.0
+   }
+  ]
+ },
+ {
+  "case": "blood_overfit",
+  "failure": "overfitting",
+  "kind": "diagnoses",
+  "recommended": {
+   "plot": "lc_loss",
+   "auc": 1.0,
+   "names": 0.0
+  },
+  "recommended_prop": {
+   "plot": "lc_loss",
+   "auc": 1.0,
+   "names": 0.0
+  },
+  "readers_on_recommended": 0,
+  "cannot_show": [
+   {
+    "plot": "cm",
+    "auc": 0.273,
+    "names": 0.0
+   },
+   {
+    "plot": "cm_norm",
+    "auc": 0.105,
+    "names": 0.0
+   },
+   {
+    "plot": "roc",
+    "auc": 0.394,
+    "names": 0.0
+   },
+   {
+    "plot": "pr",
+    "auc": 0.385,
+    "names": 0.0
+   }
+  ],
+  "dashboard": [
+   {
+    "plot": "lc_loss",
+    "auc": 1.0,
+    "names": 0.0
+   },
+   {
+    "plot": "cm",
+    "auc": 0.273,
+    "names": 0.0
+   },
+   {
+    "plot": "roc",
+    "auc": 0.394,
+    "names": 0.0
+   }
+  ]
+ },
+ {
+  "case": "qsar_overfit",
+  "failure": "overfitting",
+  "kind": "diagnoses",
+  "recommended": {
+   "plot": "lc_loss",
+   "auc": 1.0,
+   "names": 0.05
+  },
+  "recommended_prop": {
+   "plot": "lc_loss",
+   "auc": 1.0,
+   "names": 0.05
+  },
+  "readers_on_recommended": 0,
+  "cannot_show": [
+   {
+    "plot": "cm",
+    "auc": 0.477,
+    "names": 0.0
+   },
+   {
+    "plot": "cm_norm",
+    "auc": 0.455,
+    "names": 0.0
+   },
+   {
+    "plot": "roc",
+    "auc": 0.597,
+    "names": 0.05
+   },
+   {
+    "plot": "pr",
+    "auc": 0.568,
+    "names": 0.0
+   }
+  ],
+  "dashboard": [
+   {
+    "plot": "lc_loss",
+    "auc": 1.0,
+    "names": 0.05
+   },
+   {
+    "plot": "cm",
+    "auc": 0.477,
+    "names": 0.0
+   },
+   {
+    "plot": "roc",
+    "auc": 0.597,
+    "names": 0.05
+   }
+  ]
+ },
+ {
+  "case": "spam_overfit",
+  "failure": "overfitting",
+  "kind": "diagnoses",
+  "recommended": {
+   "plot": "lc_loss",
+   "auc": 0.452,
+   "names": 0.0
+  },
+  "recommended_prop": {
+   "plot": "lc_loss",
+   "auc": 0.452,
+   "names": 0.0
+  },
+  "readers_on_recommended": 0,
+  "cannot_show": [
+   {
+    "plot": "cm",
+    "auc": 0.698,
+    "names": 0.0
+   },
+   {
+    "plot": "cm_norm",
+    "auc": 0.698,
+    "names": 0.0
+   },
+   {
+    "plot": "roc",
+    "auc": 0.662,
+    "names": 0.05
+   },
+   {
+    "plot": "pr",
+    "auc": 0.603,
+    "names": 0.0
+   }
+  ],
+  "dashboard": [
+   {
+    "plot": "lc_loss",
+    "auc": 0.452,
+    "names": 0.0
+   },
+   {
+    "plot": "cm",
+    "auc": 0.698,
+    "names": 0.0
+   },
+   {
+    "plot": "roc",
+    "auc": 0.662,
+    "names": 0.05
+   }
+  ]
+ }
+]

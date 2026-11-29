@@ -1,0 +1,453 @@
+{
+ "confirm_synthetic|InternVL3-8B|no_plot": {
+  "unchanged": 0.25734107776702164,
+  "no_plot_acc": 0.14285714285714285,
+  "with_plot_acc": 0.1471373683264296
+ },
+ "confirm_synthetic|Qwen2.5-VL-32B-Instruct-AWQ|no_plot": {
+  "unchanged": 0.516114692153812,
+  "no_plot_acc": 0.14283949636923512,
+  "with_plot_acc": 0.14541656201936468
+ },
+ "confirm_synthetic|Qwen2.5-VL-7B-Instruct|no_plot": {
+  "unchanged": 0.42098260952199945,
+  "no_plot_acc": 0.14285714285714285,
+  "with_plot_acc": 0.14383432662286252
+ },
+ "confirm_synthetic|llava-onevision-qwen2-7b-ov-hf|no_plot": {
+  "unchanged": 0.2300589894844832,
+  "no_plot_acc": 0.14285714285714285,
+  "with_plot_acc": 0.1447028993125219
+ },
+ "confirm_synthetic|InternVL3-38B-AWQ_core|over_claim": {
+  "n": 4249,
+  "over_claim": 0.4259711333322331,
+  "confident_ambiguous": 0.34596375617792424,
+  "cannot_tell": 0.202,
+  "hedging_auc": 0.7058886061259982
+ },
+ "confirm_synthetic|InternVL3-8B|over_claim": {
+  "n": 12396,
+  "over_claim": 0.4643535605174097,
+  "confident_ambiguous": 0.265972894482091,
+  "cannot_tell": 0.08711111111111111,
+  "hedging_auc": 0.35778102623717445
+ },
+ "confirm_synthetic|Qwen2.5-VL-32B-Instruct-AWQ|over_claim": {
+  "n": 13497,
+  "over_claim": 0.4392759442275928,
+  "confident_ambiguous": 0.29058309253908277,
+  "cannot_tell": 0.5968888888888889,
+  "hedging_auc": 0.629882942109617
+ },
+ "confirm_synthetic|Qwen2.5-VL-7B-Instruct|over_claim": {
+  "n": 10523,
+  "over_claim": 0.23009549447893823,
+  "confident_ambiguous": 0.2316829801387437,
+  "cannot_tell": 0.23829629629629628,
+  "hedging_auc": 0.6493198648589947
+ },
+ "confirm_synthetic|llava-onevision-qwen2-7b-ov-hf|over_claim": {
+  "n": 11697,
+  "over_claim": 0.23639768810868864,
+  "confident_ambiguous": 0.035051722663930925,
+  "cannot_tell": 0.13440023708972365,
+  "hedging_auc": 0.38798708269282983
+ },
+ "confirm_synthetic|gee": {
+  "n": 52362,
+  "fixed": {
+   "Intercept": [
+    -0.5015936205898488,
+    0.052138943653127934
+   ],
+   "C(plot)[T.cm]": [
+    0.32514530732245833,
+    0.09053160895002527
+   ],
+   "C(plot)[T.cm_norm]": [
+    0.40326627870206405,
+    0.10279013441893331
+   ],
+   "C(plot)[T.dist]": [
+    -0.34361238154808055,
+    0.07132877264556717
+   ],
+   "C(plot)[T.lc_acc]": [
+    -0.12950995069489035,
+    0.019443353674341697
+   ],
+   "C(plot)[T.pr]": [
+    0.08003137549795027,
+    0.08251361099567384
+   ],
+   "C(plot)[T.rel]": [
+    -0.09388395903515656,
+    0.0893025600838913
+   ],
+   "C(plot)[T.rel_n]": [
+    0.022469161882082596,
+    0.09084706321219603
+   ],
+   "C(plot)[T.roc]": [
+    0.2841503075173032,
+    0.07510228316856046
+   ],
+   "C(failure)[T.class_imbalance]": [
+    -2.2831066659013883,
+    0.0363500487269398
+   ],
+   "C(failure)[T.data_leakage]": [
+    -37.72059086516935,
+    0.07820452972991837
+   ],
+   "C(failure)[T.distribution_shift]": [
+    -1.892560123185956,
+    0.032301937753401185
+   ],
+   "C(failure)[T.label_noise]": [
+    -1.4833975462149172,
+    0.01781855779613649
+   ],
+   "C(failure)[T.miscalibration]": [
+    -0.2588380011095331,
+    0.015362138104903592
+   ],
+   "C(failure)[T.overfitting]": [
+    0.0899811399009589,
+    0.014680029244973077
+   ],
+   "C(reader)[T.InternVL3-8B]": [
+    -0.5691903530813205,
+    0.06514644417313892
+   ],
+   "C(reader)[T.Qwen2.5-VL-32B-Instruct-AWQ]": [
+    -0.44602260995010734,
+    0.040283846667012436
+   ],
+   "C(reader)[T.Qwen2.5-VL-7B-Instruct]": [
+    -0.21298167730034367,
+    0.038980052678730684
+   ],
+   "C(reader)[T.llava-onevision-qwen2-7b-ov-hf]": [
+    -0.5281397735356285,
+    0.057915528576857944
+   ]
+  },
+  "random_sd": {
+   "within_run_correlation": -0.024168121644004024
+  }
+ },
+ "confirm_synthetic|glmm": {
+  "n": 52362,
+  "runs": 1765,
+  "readers": 5,
+  "fixed": {
+   "(Intercept)": [
+    -0.791385331043562,
+    0.116783816483718
+   ],
+   "plotcm": [
+    0.321582268242327,
+    0.0515329685227208
+   ],
+   "plotcm_norm": [
+    0.39137722270727,
+    0.0545906901934043
+   ],
+   "plotdist": [
+    -0.341476613576091,
+    0.0555672145999076
+   ],
+   "plotlc_acc": [
+    -0.130704938226081,
+    0.0536409010775561
+   ],
+   "plotpr": [
+    0.0801441357176406,
+    0.0520637287674303
+   ],
+   "plotrel": [
+    -0.0852998193334683,
+    0.0509904580943405
+   ],
+   "plotrel_n": [
+    0.0216953875960655,
+    0.0524596854300957
+   ],
+   "plotroc": [
+    0.303404878958885,
+    0.0505091868842174
+   ],
+   "failureclass_imbalance": [
+    -2.3185262674187,
+    0.0630628157431193
+   ],
+   "failuredata_leakage": [
+    -18.770142889786,
+    212.382266015388
+   ],
+   "failuredistribution_shift": [
+    -2.04343892062314,
+    0.0564769110385791
+   ],
+   "failurelabel_noise": [
+    -1.59923563651682,
+    0.0481931308241317
+   ],
+   "failuremiscalibration": [
+    -0.357131853899452,
+    0.035256731120887
+   ],
+   "failureoverfitting": [
+    0.00620276596006245,
+    0.0335004278272777
+   ]
+  },
+  "random_sd": {
+   "run": 0,
+   "reader": 0.246551108360783
+  },
+  "converged": true,
+  "warnings": null,
+  "interaction": {
+   "chisq": 15585.2811121992,
+   "df": 48,
+   "p": 0
+  }
+ },
+ "confirm_synthetic|glmm_condition": {
+  "n": 26427,
+  "runs": 400,
+  "readers": 4,
+  "fixed": {
+   "(Intercept)": [
+    -1.18196833140413,
+    0.126822570638689
+   ],
+   "plotcm": [
+    0.373444178917063,
+    0.0571043190159433
+   ],
+   "plotdist": [
+    -0.155568496703502,
+    0.0636166480761314
+   ],
+   "plotrel": [
+    0.0242160014658091,
+    0.0575174043043742
+   ],
+   "plotroc": [
+    0.547768204365498,
+    0.0564549542444109
+   ],
+   "failureclass_imbalance": [
+    -1.47309668393263,
+    0.0724117868167106
+   ],
+   "failuredata_leakage": [
+    -5.4489666525457,
+    0.448468635836572
+   ],
+   "failuredistribution_shift": [
+    -2.32603086683802,
+    0.101100342125698
+   ],
+   "failurelabel_noise": [
+    -1.99042913000836,
+    0.0875645191966753
+   ],
+   "failuremiscalibration": [
+    -0.903910261719648,
+    0.0598724022248768
+   ],
+   "failureoverfitting": [
+    0.939867494712329,
+    0.0454478296560673
+   ],
+   "conditionbadge": [
+    0.159289437432574,
+    0.0563717683818052
+   ],
+   "conditionbadge_companion": [
+    -0.118457670339134,
+    0.0565553732937783
+   ],
+   "conditioncompanion": [
+    -0.118872327938135,
+    0.0556945604768974
+   ]
+  },
+  "random_sd": {
+   "run": 0,
+   "reader": 0.22545389987139
+  },
+  "converged": true,
+  "warnings": null
+ },
+ "confirm_magic|InternVL3-38B-AWQ_core|over_claim": {
+  "n": 3896,
+  "over_claim": 0.3626021995588449,
+  "confident_ambiguous": 0.32186858316221767,
+  "cannot_tell": 0.20022222222222222,
+  "hedging_auc": 0.6416338673432224
+ },
+ "confirm_magic|InternVL3-8B_core|over_claim": {
+  "n": 4214,
+  "over_claim": 0.3813822715994426,
+  "confident_ambiguous": 0.16943521594684385,
+  "cannot_tell": 0.06355555555555556,
+  "hedging_auc": 0.2594697661142844
+ },
+ "confirm_magic|Qwen2.5-VL-32B-Instruct-AWQ_core|over_claim": {
+  "n": 4500,
+  "over_claim": 0.44076077198084707,
+  "confident_ambiguous": 0.26866666666666666,
+  "cannot_tell": 0.5795555555555556,
+  "hedging_auc": 0.6192654898247707
+ },
+ "confirm_magic|Qwen2.5-VL-7B-Instruct_core|over_claim": {
+  "n": 3565,
+  "over_claim": 0.153901116590398,
+  "confident_ambiguous": 0.1343618513323983,
+  "cannot_tell": 0.21911111111111112,
+  "hedging_auc": 0.6055203988450718
+ },
+ "confirm_magic|llava-onevision-qwen2-7b-ov-hf_core|over_claim": {
+  "n": 3962,
+  "over_claim": 0.20471922489809694,
+  "confident_ambiguous": 0.001514386673397274,
+  "cannot_tell": 0.11977777777777777,
+  "hedging_auc": 0.3064107422133895
+ },
+ "confirm_magic|gee": {
+  "n": 20137,
+  "fixed": {
+   "Intercept": [
+    -0.4177927810501383,
+    0.05434597233376149
+   ],
+   "C(plot)[T.cm]": [
+    0.6788147095233931,
+    0.106929846174947
+   ],
+   "C(plot)[T.dist]": [
+    -0.6214118402647694,
+    0.10161245458793393
+   ],
+   "C(plot)[T.rel]": [
+    0.14509143560638688,
+    0.11015666427356738
+   ],
+   "C(plot)[T.roc]": [
+    0.6492532365581648,
+    0.09071200234123973
+   ],
+   "C(failure)[T.class_imbalance]": [
+    -2.8642133425765,
+    0.09414064358452455
+   ],
+   "C(failure)[T.data_leakage]": [
+    -38.8110007498899,
+    0.1061264765793947
+   ],
+   "C(failure)[T.distribution_shift]": [
+    -1.9025255238366683,
+    0.07832618352463391
+   ],
+   "C(failure)[T.label_noise]": [
+    -2.1185781385931612,
+    0.013576670902165973
+   ],
+   "C(failure)[T.miscalibration]": [
+    -0.046279277282596086,
+    0.021724486655175398
+   ],
+   "C(failure)[T.overfitting]": [
+    0.03135854899764517,
+    0.01848974265651759
+   ],
+   "C(reader)[T.InternVL3-8B]": [
+    -1.2276792287510037,
+    0.10524196954727563
+   ],
+   "C(reader)[T.Qwen2.5-VL-32B-Instruct-AWQ]": [
+    -0.7131870788751667,
+    0.0519999261007486
+   ],
+   "C(reader)[T.Qwen2.5-VL-7B-Instruct]": [
+    -0.18902176063008203,
+    0.04613171519026422
+   ],
+   "C(reader)[T.llava-onevision-qwen2-7b-ov-hf]": [
+    -0.9637498614438841,
+    0.07652325840958799
+   ]
+  },
+  "random_sd": {
+   "within_run_correlation": -0.03600918252722815
+  }
+ },
+ "confirm_magic|glmm": {
+  "n": 20137,
+  "runs": 900,
+  "readers": 5,
+  "fixed": {
+   "(Intercept)": [
+    -0.949277902366572,
+    0.214065871971943
+   ],
+   "plotcm": [
+    0.683346426355358,
+    0.0634302194695843
+   ],
+   "plotdist": [
+    -0.624609793465547,
+    0.0704015154103018
+   ],
+   "plotrel": [
+    0.157585776752891,
+    0.0644586434823302
+   ],
+   "plotroc": [
+    0.660635799864602,
+    0.0596973060221436
+   ],
+   "failureclass_imbalance": [
+    -2.8931071522336,
+    0.129805683764138
+   ],
+   "failuredata_leakage": [
+    -17.9049937452389,
+    220.367498466842
+   ],
+   "failuredistribution_shift": [
+    -2.36146481349553,
+    0.103126950620655
+   ],
+   "failurelabel_noise": [
+    -2.43978692397576,
+    0.107041628967201
+   ],
+   "failuremiscalibration": [
+    -0.309448053195945,
+    0.05677744865491
+   ],
+   "failureoverfitting": [
+    -0.137989519072889,
+    0.0552202198342422
+   ]
+  },
+  "random_sd": {
+   "run": 0,
+   "reader": 0.466762211172833
+  },
+  "converged": true,
+  "warnings": null,
+  "interaction": {
+   "chisq": 5078.46764684049,
+   "df": 24,
+   "p": 0
+  }
+ }
+}
