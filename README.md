@@ -9,8 +9,8 @@ readers see them.**
 
 Practitioners and AI agents check classifiers by looking at standard plots: loss curves, reliability diagrams,
 confusion matrices, ROC curves. This project measures which failures each plot can actually reveal, and whether
-readers find what is there. We train 38,400 classifiers on simulated and real data, plant one of six known failures
-in most of them, render nine standard diagnostic plots from exact mark tables, bound the evidence each plot carries
+readers find what is there. For the controlled study we train 38,400 classifiers (19,200 each on simulated and real
+data), plant one of six known failures in most of them, render nine standard diagnostic plots from exact mark tables, bound the evidence each plot carries
 with statistical benchmarks, and compare vision-language-model readers against those bounds. The central distinction
 is **detection** (something is wrong) versus **diagnosis** (which failure it is).
 
@@ -19,7 +19,9 @@ is **detection** (something is wrong) versus **diagnosis** (which failure it is)
 *The evidential map (strongest severity, both data sources): for every failure × plot cell, whether the plot carries
 enough evidence to diagnose the failure (identifiable), only to detect it (detect-only), or neither (blind). Numbers are
 the benchmark's detection AUC (B1*); in blind cells, = marks a plot identical to the healthy twin's, ≈ no detectable
-difference (two-sample test), and unmarked cells a weak signal (a difference exists, but no estimator reaches AUC 0.70).*
+difference (two-sample test), and unmarked cells a weak signal (a difference exists, but no estimator reaches AUC 0.70);
+the outlined cell is blind for B1* but detectable by the stronger image benchmark B3 (distribution shift on
+precision–recall, real data).*
 
 ## Key findings
 
@@ -28,10 +30,10 @@ difference (two-sample test), and unmarked cells a weak signal (a difference exi
   carry almost everything the full model state does (0.82 / 0.79 vs. 0.81 / 0.79).
 - **Design choices change the evidence.** Drawing bin sizes on the reliability diagram raises class-imbalance
   detection by 0.25–0.33; row-normalizing the confusion matrix lowers diagnosis.
-- **AI readers diagnose at chance** (0.142–0.165 against 0.441–0.458 for the image benchmark), under every prompt
-  control and even on blatant failures. Their answers follow the plot type: four of five readers call every healthy
+- **AI readers diagnose near chance** (0.142–0.165 on simulated and 0.135–0.160 on real data, against 0.416–0.458 for
+  the image benchmark; at most 0.18 under every prompt control) and fail even on blatant failures. Their answers follow the plot type: four of five readers call every healthy
   loss curve "overfitting".
-- **Readers fail at reasoning more than at reading.** They read loss-curve values almost exactly (r = 0.95–1.00);
+- **Readers fail at reasoning more than at reading.** Four of five read loss-curve values almost exactly (r = 0.95–1.00);
   letting them only read values while a fixed rule diagnoses raises balanced accuracy by 0.12–0.15.
 - **The map transfers to real failures.** On 26 verified real-world cases it predicts whether a plot detects the
   failure in 71% of 234 case–plot pairs; detection transfers better than diagnosis.
@@ -43,8 +45,8 @@ difference (two-sample test), and unmarked cells a weak signal (a difference exi
 - [Method](#method)
 - [Repository structure](#repository-structure)
 - [Reproducing](#reproducing): installation, data, figures, every report, full run
-- [Results](#results): hypothesis tests, plots, readers, frontier reader, mixed-effects model, robustness, real-world
-  check, plot guide, figures, where each result is
+- [Results](#results): plots, readers, frontier reader, mixed-effects model, robustness, real-world check, plot guide,
+  figures, where each result is
 - [Notes on the runs](#notes-on-the-runs) and [limitations](#limitations)
 - [About](#about) and [license](#license)
 
@@ -57,16 +59,16 @@ difference (two-sample test), and unmarked cells a weak signal (a difference exi
   readers do?
 
 Eight hypotheses were fixed before the confirmatory run (2026-10-11; models trained 2026-10-12/13), with their tests:
-bootstrap CIs over held-out test models (1,000 resamples), paired bootstrap for differences, χ² for H6, an equivalence
+bootstrap CIs over held-out test models (300–1,000 resamples), paired bootstrap for differences, χ² for H6, an equivalence
 test (TOST, margin 0.03) for H8b, and Holm correction within each hypothesis family. H1–H6 are tested on both data
 sources, H7–H8 on simulated data.
 
 | | Prediction | Result |
 |---|---|---|
-| H1 | Theory-predicted blind spots: miscalibration cannot be detected on ROC, precision–recall, confusion matrix and accuracy curves; class imbalance and distribution shift not on loss and accuracy curves | **Not supported**: 7 of 8 predicted cells are blind on simulated data, 6 of 8 on real data (class imbalance is weakly visible in learning curves) |
+| H1 | Theory-predicted blind spots: miscalibration cannot be detected on ROC, precision–recall, confusion matrix and accuracy curves; class imbalance and distribution shift not on loss and accuracy curves | **Not supported**: 7 of 8 predicted cells are at chance (95% CI includes 0.5) on simulated data, 6 of 8 on real data. Class imbalance leaves a signal in the learning curves: accuracy curves AUC 0.59 (simulated); loss curves 0.58 and accuracy curves 0.73 (real, a detect-only cell) |
 | H2 | Detection ≠ diagnosis: ≥ 3 cells are detected but not diagnosed, and every single plot diagnoses worse than the full model state | **Supported**: 10 / 9 detect-only cells; every plot 0.14–0.45 below the full state |
 | H3 | Miscalibration is detected better from the full model state than from the reliability diagram | **Supported**: +0.17 / +0.16 AUC |
-| H4 | Bin sizes on the reliability diagram raise class-imbalance detection and diagnosis; row-normalizing the confusion matrix lowers diagnosis | **Supported**: detection +0.33 / +0.25 AUC, diagnosis +0.10 / +0.14; row-normalizing −0.065 / −0.049 |
+| H4 | Bin sizes on the reliability diagram raise class-imbalance detection and overall 7-way diagnosis; row-normalizing the confusion matrix lowers 7-way diagnosis | **Supported**: detection +0.33 / +0.25 AUC, diagnosis +0.10 / +0.14; row-normalizing −0.065 / −0.049 |
 | H5 | Every AI reader diagnoses worse than the image benchmark B2 on the same items | **Supported** for all five readers on both sources |
 | H6 | On healthy models, a reader's answer depends on the plot type ("overfitting" on healthy loss curves) | **Supported** for all five readers on both sources |
 | H7 | Readers stay below B2 (a) with one labelled example per state and (b) with the plotted values given as text | **Supported** for the three control readers |
@@ -85,7 +87,7 @@ practices.
 |---|---|---|
 | Simulated binary classification | `sklearn.datasets.make_classification`: 20 features (5–10 informative, 2 redundant, 2 clusters per class), class separation 0.6–1.2, 1–5% label flips; a new draw for every model | Controlled study, 19,200 models (`code/runs/confirm_synthetic/`) |
 | MagicTelescope | Real: UCI MAGIC Gamma Telescope via OpenML (`MagicTelescope`, version 1); 19,020 events, 10 features, hadron (35%) vs. gamma | Controlled study, 19,200 models (`code/runs/confirm_magic/`) |
-| 17 real OpenML datasets | airlines, bank-marketing, blood-transfusion-service-center, coil2000, covertype, credit-g, diabetes, eeg-eye-state, electricity, kc1, mammography, ozone-level-8hr, pc1, pc4, qsar-biodeg, spambase, wilt (version 2) | Real-world check, 26 verified cases (`code/runs/realworld/`) |
+| 17 real OpenML datasets | airlines, bank-marketing, blood-transfusion-service-center, coil2000, covertype, credit-g, diabetes, eeg-eye-state, electricity, kc1, mammography, ozone-level-8hr, pc1, pc4, qsar-biodeg, spambase, wilt (OpenML version 1; wilt version 2) | Real-world check, 26 verified cases (`code/runs/realworld/`) |
 | Plot dataset (produced here) | [Release `dataset-v1`](https://github.com/Akhilesh-Vangala/what-can-a-plot-reveal/releases/tag/dataset-v1): about 14,800 rendered plots per data source with `labels.csv`; CC BY 4.0 | The plots the AI readers diagnosed |
 
 **Models.** Each model is a two-layer MLP binary classifier (100 epochs) with 500 validation and 1,000 test rows.
@@ -138,7 +140,7 @@ code/
   claude_read.py             frontier reader (Anthropic Message Batches API)
   score_*.py, glmm.R         scoring; holm_confirm.py, blind_sensitivity.py, robustness_checks.py, saturation_report.py,
                              redesigns.py, exploratory_analyses.py, export_map.py, plot_guide.py, guide_check.py
-  rebuild_features.py        regenerate a run's plotted values from seeds (verified against the stored run)
+  rebuild_features.py        rebuild the healthy and strongest-severity training models from seeds (verified)
   make_dataset.py            plot dataset release
   runs/                      results: every reader answer, benchmark result and report (images are not stored)
 figures/                     figures 1–9 as PDF and PNG (make_figures.py)
@@ -191,7 +193,7 @@ cd figures && python make_figures.py          # all nine; or e.g. `python make_f
 `code/runs/` holds every reader answer and benchmark result, so all reports, the figures and the plot guide are
 rebuilt from it. The two steps that need model features regenerate them from seeds (`rebuild_features.py`, checked
 against stored values of the original run; `realworld.py`, which uses the OpenML datasets). Run on a fresh clone,
-these commands reproduce every stored report and figure image byte for byte:
+these commands reproduce every stored report and figure (PNG and PDF) byte for byte:
 
 ```bash
 cd code
@@ -253,8 +255,8 @@ Anthropic API key in `ANTHROPIC_API_KEY` or the macOS Keychain; no key is stored
 
 ### What the AI readers do
 
-- AI readers diagnose at chance (0.142–0.165) against 0.441–0.458 for the image benchmark (real data: 0.135–0.160
-  against 0.416–0.448), also with few-shot examples, with the exact values as text, with reworded or describe-first
+- AI readers diagnose near chance (0.142–0.165) against 0.441–0.458 for the image benchmark (real data: 0.135–0.160
+  against 0.416–0.448), and stay at most 0.18 with few-shot examples, with the exact values as text, with reworded or describe-first
   prompts, and on blatant failures. Answers follow plot type: four of five readers call every healthy loss curve
   "overfitting".
 - Four of five readers read loss-curve values almost exactly (r = 0.95–1.00), but not the epoch where validation loss
@@ -271,7 +273,7 @@ Anthropic API key in `ANTHROPIC_API_KEY` or the macOS Keychain; no key is stored
 Same held-out items, prompts and scoring as the open readers; not part of any hypothesis test. The model reasons
 briefly before answering (effort "low") and takes no temperature setting.
 
-| Task (benchmark = B2 / B1* on the same items) | Open readers | Claude Opus 5.5 | Benchmark |
+| Task (benchmark = B2 / B1* on the same items; real-world row: the synthetic-trained B1) | Open readers | Claude Opus 5.5 | Benchmark |
 |---|---|---|---|
 | 7-way diagnosis, simulated (chance 0.14) | 0.142–0.165 | 0.172 | 0.445 |
 | 7-way diagnosis, real data | 0.135–0.160 | 0.178 | 0.440 |
@@ -290,11 +292,11 @@ healthy controls. Reports: [`code/runs/FRONTIER_RESULTS.md`](code/runs/FRONTIER_
 
 ### Mixed-effects model
 
-Reader correctness (`correct ~ plot + failure`) fitted both as a logistic GEE clustered by model run and as a
-mixed-effects model with random intercepts for run and reader (lme4). Both give the same picture: the run
+Reader correctness (`correct ~ plot + failure`, plus the reader) fitted both as a logistic GEE clustered by model run,
+with readers as fixed effects, and as a mixed-effects model with random intercepts for run and reader (lme4). Both give the same picture: the run
 random-intercept SD is 0.00 on both sources (GEE within-run correlation −0.02 / −0.04); plot effects agree within
 0.02 log-odds; failure effects keep their order and are somewhat larger in the conditional model (reader SD 0.25 /
-0.47), with overfitting near zero in both. The plot × failure interaction is large (likelihood-ratio χ²(48) = 15,585
+0.47), with a small overfitting effect in both (−0.14 to +0.09 log-odds). The plot × failure interaction is large (likelihood-ratio χ²(48) = 15,585
 simulated, χ²(24) = 5,078 real, both p < 0.001): which plot helps a reader depends on the failure. In the
 intervention data (simulated, 4 readers, 26,427 answers) an evidence badge changes the log-odds of a correct answer by
 +0.16 and a companion view by −0.12. Report:
@@ -314,10 +316,11 @@ intervention data (simulated, 4 readers, 26,427 answers) an evidence badge chang
   healthy vs. failing AUC 0.50–0.54 (benchmark 0.80 on the same items); which of two plots fails 0.51–0.58 (benchmark
   0.79). Real data gives the same result: 0.50–0.52 (benchmark 0.79) and 0.50–0.52 (benchmark 0.78).
 - **What a redesign changes.** Redesigns add evidence that the readers do not use: drawing bin sizes turns class
-  imbalance from blind into identifiable (AUC 0.64 → 0.97), readers 0.50 → 0.50; a companion plot adds 0.10–0.25
+  imbalance from blind into identifiable (AUC 0.64 → 0.97) while readers stay at 0.50; a companion plot adds 0.10–0.25
   balanced accuracy for the benchmark, none for the readers.
-- **Benchmark saturation.** Two borderline cells still gain from more training data (class imbalance on loss curves,
-  simulated; label noise on accuracy curves, real).
+- **Benchmark saturation.** Two cells that bear on a conclusion still gain more than 0.03 AUC when the benchmark's
+  training data grows from 50% to 100%: class imbalance on loss curves (simulated, an H1 blind-spot cell, AUC 0.56) and
+  label noise on accuracy curves (real, AUC 0.698, at the 0.70 cutoff).
 
 ### Real-world check
 
@@ -388,10 +391,14 @@ Each figure is also stored as a vector PDF in [`figures/`](figures/).
   L40S GPUs with vLLM 0.34. On 40 original items re-read with the November setup, 28 answers were identical and 25 of
   26 named the same state; no-answer rates match (34% vs 32% for Qwen2.5-VL-7B; re-read check in
   `REALWORLD_RESULTS.md`). The map transfer was recomputed for all 26 cases in one run, with the training features
-  rebuilt from seeds (`rebuild_features.py`); for the original ten cases this differs slightly from the first fit
-  (labels identical, mean absolute AUC difference 0.011, 2 of 90 pairs cross 0.70).
-- **Prompt settings.** InternVL3-8B ran with a 32,768-token context for the few-shot controls (8-image prompts reach
-  27,062 tokens). Qwen2.5-VL-32B's describe-first answers exceeded the 600-token limit in 84% of items and were re-run
+  rebuilt from seeds (`rebuild_features.py`); for the original ten cases this differs slightly from the first fit, which
+  is not stored here (map labels identical, mean absolute AUC difference 0.011, 2 of 90 pairs cross 0.70).
+- **Reader timing on real data.** The items of every task were fixed before any reader answered, but not all readers
+  answered at once: on MagicTelescope, LLaVA-OV-7B and InternVL3-38B answered the 7-way items on 2026-11-12 (stage
+  `finish_real`), the other three readers on 2026-10-13; the healthy-vs-failing and two-plot tasks ran 2026-11-03 to
+  2026-11-14.
+- **Prompt settings.** InternVL3-8B's context was raised from 16,384 to 32,768 tokens during the confirmatory run,
+  because the 8-image few-shot prompts need about 27k tokens; the code holds the final setting. Qwen2.5-VL-32B's describe-first answers exceeded the 600-token limit in 84% of items and were re-run
   with a 1,500-token limit.
 - **Frontier reader.** Claude Opus 5.5 was added after the confirmatory run; it is exploratory and outside every
   hypothesis test and Holm family.
