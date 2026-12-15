@@ -21,7 +21,8 @@ enough evidence to diagnose the failure (identifiable), only to detect it (detec
 the benchmark's detection AUC (B1*); in blind cells, = marks a plot identical to the healthy twin's, ≈ no detectable
 difference (two-sample test), and unmarked cells a weak signal (a difference exists, but no estimator reaches AUC 0.70);
 the outlined cell is blind for B1* but detectable by the stronger image benchmark B3 (distribution shift on
-precision–recall, real data).*
+precision–recall, real data). The class-imbalance × ROC cells are detected from the exact plotted values, whose TPR steps
+give the number of test positives; from the image alone, B2 reaches 0.80 (simulated) and 0.59 (real).*
 
 ## Key findings
 
@@ -101,8 +102,8 @@ levels), split 60 / 20 / 20 by model for the benchmarks.
 label noise (flipped labels), class imbalance (subsampled positives), data leakage (a feature that encodes the label,
 with a clean deployment set) and distribution shift (shifted test features).
 
-**Real-world failures** (no knob; each case pairs a failing model with a healthy control on the same data, 20 models
-each, and counts only if a pre-set statistic confirms the failure): temporal or location shift (training on early
+**Real-world failures** (no knob; each case pairs a failing model with a control trained on the same dataset without the
+practice, 20 models each, and counts only if a pre-set statistic confirms the failure): temporal or location shift (training on early
 rows or one region, testing on later rows or another), natural class imbalance (2–12% positives), oversampling the
 minority class in training only (miscalibration), oversampling before the train / test split (leakage), and a
 256-unit network without regularization on 300–400 rows (overfitting). 26 of 31 cases pass; 5 are excluded (madelon
@@ -287,7 +288,7 @@ The frontier model is better than the open readers and succeeds mainly on textbo
 AUC 0.93), but its diagnosis on controlled plots stays far below the benchmark, and it shows the same plot-type
 stereotype (39% of healthy simulated loss curves called "overfitting"). On the real-world cases it detects the
 failure in more case–plot pairs than the synthetic-trained benchmark (64% vs 57%), with false alarms on 40% of
-healthy controls. Reports: [`code/runs/FRONTIER_RESULTS.md`](code/runs/FRONTIER_RESULTS.md),
+the controls. Reports: [`code/runs/FRONTIER_RESULTS.md`](code/runs/FRONTIER_RESULTS.md),
 [`realworld/frontier/REALWORLD_RESULTS.md`](code/runs/realworld/frontier/REALWORLD_RESULTS.md).
 
 ### Mixed-effects model
@@ -324,12 +325,14 @@ intervention data (simulated, 4 readers, 26,427 answers) an evidence badge chang
 
 ### Real-world check
 
-26 verified cases on 17 public OpenML datasets, each a documented practice with a healthy control on the same data
-(5 further cases failed their pre-set verification and are excluded). The evidential map predicts whether a plot
-detects the real failure in 71% of 234 case–plot pairs (72% with counts as proportions). The open readers detect the
-real failure in 7–17% of case–plot pairs (benchmark 57–59%), name it on its textbook plot in 25–58% of failing models,
-and raise false alarms on 66–89% of healthy controls; Claude Opus 5.5 (exploratory) detects 64%, names 72% and raises
-false alarms on 40%. Reports: [`realworld/report.md`](code/runs/realworld/report.md),
+26 verified cases on 17 public OpenML datasets, each a documented practice paired with a control trained on the same
+dataset without it (5 further cases failed their pre-set verification and are excluded). The evidential map predicts
+whether a plot detects the real failure in 71% of 234 case–plot pairs (72% with counts as proportions; Cohen's κ 0.39,
+against 57% for always predicting "detectable"). The open readers detect the real failure in 7–17% of case–plot pairs
+(benchmark 57–59%), name it on its textbook plot in 25–58% of failing models, and raise false alarms on 66–89% of the
+controls; Claude Opus 5.5 (exploratory) detects 64%, names 72% and raises false alarms on 40%. A false alarm is a top
+answer that matches no condition measured in that control model: controls are not all healthy, since 284 of the 520
+carry a measured condition, mostly the dataset's natural class imbalance. Reports: [`realworld/report.md`](code/runs/realworld/report.md),
 [`TRANSFER.md`](code/runs/realworld/TRANSFER.md), [`REALWORLD_RESULTS.md`](code/runs/realworld/REALWORLD_RESULTS.md).
 
 ### Which plot for which failure
@@ -351,7 +354,7 @@ data, detection transfers better than diagnosis. A naming rate is always read to
 | [2](figures/fig2_diagnosis_by_plot.png) | Diagnosis accuracy of each single plot vs. the full model state and the AI readers |
 | [3](figures/fig3_design_variants.png) | Effect of two design variants (bin sizes on the reliability diagram, row-normalized confusion matrix) |
 | [4](figures/fig4_readers_controls.png) | Readers under prompt controls; answers unchanged when the plot is hidden |
-| [5](figures/fig5_stereotypes.png) | Most common reader answer on healthy models, per plot type |
+| [5](figures/fig5_stereotypes.png) | Most common reader answer on healthy models, per plot type (hatched: the reader's top probability was tied across states, so the answer names no single state) |
 | [6](figures/fig6_positive_probe.png) | Positive control (blatant failures) and value-reading probe |
 | [7](figures/fig7_realworld.png) | Real-world check: map vs. real detection; readers on real failures |
 | [8](figures/fig8_read_then_reason.png) | Direct diagnosis vs. reading values with a fixed rule |

@@ -303,7 +303,12 @@ def fig4():
 
 # ---------------------------------------------------------------- Figure 5: stereotypes
 def fig5(R):
-    """Most common answer on HEALTHY plots, per plot type and reader."""
+    """Most common answer on HEALTHY plots, per plot type and reader.
+
+    An answer whose highest probability is shared by two or more states names no single state; it is counted as a
+    tie, not assigned to whichever tied state comes first in CLASSES. A cell shows the most common answer (share of all
+    answered items); when tied answers outnumber it, the cell shows "Tie" and the share of tied answers.
+    """
     readers = {k: v for k, v in R.responses("responses_*.jsonl").items() if is_diagnosis_file(k)}
     names = sorted(readers, key=rorder)
     share, top = np.full((9, len(names)), np.nan), [[None] * len(names) for _ in SPEC]
@@ -313,7 +318,8 @@ def fig5(R):
             if r.get("task") == "diagnosis" and R.truth.get(r["run_id"]) == "healthy":
                 v = reader_vec(r)
                 if v is not None:
-                    cnt[r["spec"]][CLASSES[int(np.argmax(v))]] += 1
+                    tied = int(np.sum(np.isclose(v, np.max(v)))) > 1
+                    cnt[r["spec"]]["tie" if tied else CLASSES[int(np.argmax(v))]] += 1
         for b, s in enumerate(SPEC):
             if cnt[s]:
                 a, c = cnt[s].most_common(1)[0]
@@ -324,6 +330,12 @@ def fig5(R):
         for i in range(len(names)):
             if np.isnan(share[b, i]):
                 ax.text(i, b, "–", ha="center", va="center", fontsize=6, color=AXIS)
+                continue
+            if top[b][i] == "tie":  # no single answer: hatched, neutral
+                ax.add_patch(Rectangle((i - .5, b - .5), 1, 1, fc="white", ec="#c4c4c4", lw=0, hatch="//////"))
+                ax.add_patch(Rectangle((i - .5, b - .5), 1, 1, fill=False, ec="white", lw=1.2))
+                ax.text(i, b, f"Tie\n{share[b, i]:.0%}", ha="center", va="center", fontsize=5.6, color=INK2,
+                        linespacing=1.1, bbox=dict(fc="white", ec="none", pad=.4))
                 continue
             healthy = top[b][i] == "healthy"
             fc = MAP["blind"] if healthy else ORANGES((share[b, i] - .5) / .5)
