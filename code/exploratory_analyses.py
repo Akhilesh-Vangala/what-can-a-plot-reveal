@@ -65,17 +65,26 @@ def calibration(L):
     L.append("")
 
 
+# a reason that says validation loss falls behind training loss (gap, divergence, higher validation loss, validation
+# stalls or rises while training falls)
+BEHIND = re.compile(
+    r"gap between|diverg|separat|validation loss (is |remains |stays |being )?(consistently |significantly |slightly |much )?"
+    r"(higher|above|greater)|training loss (is |being )?(consistently |significantly |slightly |much )?(lower|below)|"
+    r"than (the )?validation|validation loss (plateau|increas|start|stabil|flatten|is increas|begins|stops|remains|does not)|"
+    r"while (the )?validation|while (the )?training loss")
+
+
 def gap4(L, V):
     def s_shape(pts):
         P = np.array(pts)
         x, d = P[:, 0], P[:, 1] - P[:, 0]
         return (d[x < .5].mean() if (x < .5).any() else 0) - (d[x >= .5].mean() if (x >= .5).any() else 0), np.abs(d).mean()
     L += ["## Which cue drives readers' answers (Spearman ρ, held-out core models)", "",
-          "| reader | loss: ρ val-rise | loss: ρ train–val gap | reliability: ρ S-shape | reliability: ρ any deviation | healthy loss reasons citing a gap / plateau | healthy reliability reasons citing a deviation |",
-          "|---|---|---|---|---|---|---|"]
+          "| reader | loss: ρ val-rise | loss: ρ train–val gap | reliability: ρ S-shape | reliability: ρ any deviation | healthy loss reasons mentioning a gap, plateau or convergence | healthy loss curves called overfitting | of these, reasons citing validation loss behind training loss | healthy reliability reasons citing a deviation |",
+          "|---|---|---|---|---|---|---|---|---|"]
     for m, f in DIRECT.items():
         rise, gap, po, S_, A_, pm = [], [], [], [], [], []
-        hr_loss, hr_rel = [], []
+        hr_loss, hr_over, hr_rel = [], [], []
         for r in rows(f):
             if r.get("task") != "diagnosis" or r["run_id"] not in V:
                 continue
@@ -91,6 +100,8 @@ def gap4(L, V):
                 po.append(v[CLASSES.index("overfitting")])
                 if healthy:
                     hr_loss.append(bool(re.search(r"gap|higher than|diverg|separat|plateau|converg|stabil|flatten", reason)))
+                    if int(np.argmax(v)) == CLASSES.index("overfitting"):
+                        hr_over.append(bool(BEHIND.search(reason)) and "close to" not in reason)
             elif r["spec"] == "rel":
                 s, a = s_shape(V[r["run_id"]]["values"]["rel"]["points"])
                 S_.append(s)
@@ -100,7 +111,7 @@ def gap4(L, V):
                     hr_rel.append(bool(re.search(r"deviat|diagonal|not align|off the", reason)))
         rho = lambda a, b: spearmanr(a, b).correlation if len(set(b)) > 1 else float("nan")  # noqa: E731
         L.append(f"| {m} | {rho(rise, po):.2f} | {rho(gap, po):.2f} | {rho(S_, pm):.2f} | {rho(A_, pm):.2f} | "
-                 f"{np.mean(hr_loss):.0%} | {np.mean(hr_rel):.0%} |")
+                 f"{np.mean(hr_loss):.0%} | {len(hr_over)} of {len(hr_loss)} | {np.mean(hr_over):.0%} | {np.mean(hr_rel):.0%} |")
     H = [v for v in V.values() if v["split"] == "test" and v["failure"] == "healthy"]
     gaps = [h["values"]["lc_loss"]["val_last"] - h["values"]["lc_loss"]["train_last"] for h in H]
     devs = [s_shape(h["values"]["rel"]["points"])[1] for h in H]

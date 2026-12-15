@@ -1,5 +1,5 @@
-"""Robustness checks (exploratory): (a) read-then-reason gain over direct diagnosis with bootstrap CIs; (b) evidential-map
-counts under alternative cutoffs.
+"""Robustness checks (exploratory): (a) read-then-reason gain over direct diagnosis with bootstrap CIs, under two ways of
+scoring unusable direct answers; (b) evidential-map counts under alternative cutoffs.
 
   python robustness_checks.py   -> runs/confirm_synthetic/ROBUSTNESS.md
 """
@@ -33,8 +33,11 @@ def main():
             np.nan_to_num(np.array([a for a, _ in tr], float)), [b for _, b in tr])
     rng = np.random.default_rng(0)
     L = ["# Robustness checks (exploratory)", "", "## (a) Read-then-reason minus direct diagnosis",
-         "", "Same models and plots, pooled over the 5 core plots; no-answer counted as wrong for the direct reader; "
-         "95% bootstrap CI over models (500 resamples).", "", "| reader | gain | 95% CI | items |", "|---|---|---|---|"]
+         "", "Same models and plots, pooled over the 5 core plots; 95% bootstrap CI over models (500 resamples). The gain is "
+         "given under two scoring policies for unusable direct answers (no state named): excluded (both methods are scored only "
+         "on items with a usable direct answer; the policy of the 7-way accuracies in CONFIRM_RESULTS.md) or counted as wrong.", "",
+         "| reader | gain, unusable excluded | 95% CI | gain, unusable counted as wrong | 95% CI | items | unusable |",
+         "|---|---|---|---|---|---|---|"]
     for m, f in FILES.items():
         ext = {}
         for line in open(RUNS / f"confirm_synthetic/responses_{m}_extract.jsonl"):
@@ -61,9 +64,12 @@ def main():
         def diff(rs):
             ks = [k for r in rs for k in by[r]]
             y = np.array([CLASSES.index(V[k[0]]["failure"]) for k in ks])
-            return bal(y, np.array([ext[k] for k in ks])) - bal(y, np.array([dire[k] for k in ks]))
+            e, d = np.array([ext[k] for k in ks]), np.array([dire[k] for k in ks])
+            ok = d >= 0
+            return bal(y[ok], e[ok]) - bal(y[ok], d[ok]), bal(y, e) - bal(y, d)
         bs = [diff(list(rng.choice(runs, len(runs)))) for _ in range(500)]
-        L.append(f"| {m} | {diff(runs):+.3f} | [{np.percentile(bs, 2.5):+.3f}, {np.percentile(bs, 97.5):+.3f}] | {len(keys)} |")
+        cells = [f"{g:+.3f} | [{np.percentile(b, 2.5):+.3f}, {np.percentile(b, 97.5):+.3f}]" for g, b in zip(diff(runs), zip(*bs))]
+        L.append(f"| {m} | {' | '.join(cells)} | {len(keys)} | {np.mean([dire[k] < 0 for k in keys]):.1%} |")
     L += ["", "## (b) Evidential-map counts under alternative cutoffs (identifiable / detect-only / blind; strongest level)", "",
           "| run | AUC cutoff | recall cutoff | identifiable | detect-only | blind |", "|---|---|---|---|---|---|"]
     for name in ("confirm_synthetic", "confirm_magic"):

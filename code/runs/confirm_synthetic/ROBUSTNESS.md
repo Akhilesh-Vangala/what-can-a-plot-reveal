@@ -2,15 +2,15 @@
 
 ## (a) Read-then-reason minus direct diagnosis
 
-Same models and plots, pooled over the 5 core plots; no-answer counted as wrong for the direct reader; 95% bootstrap CI over models (500 resamples).
+Same models and plots, pooled over the 5 core plots; 95% bootstrap CI over models (500 resamples). The gain is given under two scoring policies for unusable direct answers (no state named): excluded (both methods are scored only on items with a usable direct answer; the policy of the 7-way accuracies in CONFIRM_RESULTS.md) or counted as wrong.
 
-| reader | gain | 95% CI | items |
-|---|---|---|---|
-| InternVL3-38B-AWQ | +0.121 | [+0.111, +0.135] | 4500 |
-| InternVL3-8B | +0.117 | [+0.100, +0.133] | 3175 |
-| Qwen2.5-VL-32B-Instruct-AWQ | +0.146 | [+0.125, +0.164] | 3175 |
-| Qwen2.5-VL-7B-Instruct | +0.131 | [+0.117, +0.145] | 3175 |
-| llava-onevision-qwen2-7b-ov-hf | +0.123 | [+0.110, +0.137] | 2773 |
+| reader | gain, unusable excluded | 95% CI | gain, unusable counted as wrong | 95% CI | items | unusable |
+|---|---|---|---|---|---|---|
+| InternVL3-38B-AWQ | +0.112 | [+0.101, +0.126] | +0.121 | [+0.111, +0.135] | 4500 | 5.6% |
+| InternVL3-8B | +0.107 | [+0.089, +0.125] | +0.117 | [+0.100, +0.133] | 3175 | 15.0% |
+| Qwen2.5-VL-32B-Instruct-AWQ | +0.146 | [+0.125, +0.164] | +0.146 | [+0.125, +0.164] | 3175 | 0.0% |
+| Qwen2.5-VL-7B-Instruct | +0.052 | [+0.039, +0.065] | +0.131 | [+0.117, +0.145] | 3175 | 21.4% |
+| llava-onevision-qwen2-7b-ov-hf | +0.122 | [+0.103, +0.142] | +0.123 | [+0.110, +0.137] | 2773 | 27.4% |
 
 ## (b) Evidential-map counts under alternative cutoffs (identifiable / detect-only / blind; strongest level)
 

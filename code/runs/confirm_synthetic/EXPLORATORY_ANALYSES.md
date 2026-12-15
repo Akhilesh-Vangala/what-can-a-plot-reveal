@@ -12,13 +12,13 @@
 
 ## Which cue drives readers' answers (Spearman ρ, held-out core models)
 
-| reader | loss: ρ val-rise | loss: ρ train–val gap | reliability: ρ S-shape | reliability: ρ any deviation | healthy loss reasons citing a gap / plateau | healthy reliability reasons citing a deviation |
-|---|---|---|---|---|---|---|
-| InternVL3-38B-AWQ | 0.67 | 0.79 | nan | nan | 79% | 92% |
-| InternVL3-8B | -0.32 | -0.47 | 0.24 | 0.38 | 12% | 0% |
-| Qwen2.5-VL-32B-Instruct-AWQ | 0.48 | 0.43 | 0.03 | 0.09 | 94% | 99% |
-| Qwen2.5-VL-7B-Instruct | 0.27 | 0.20 | 0.20 | 0.25 | 97% | 44% |
-| llava-onevision-qwen2-7b-ov-hf | 0.06 | 0.03 | nan | nan | 0% | 0% |
+| reader | loss: ρ val-rise | loss: ρ train–val gap | reliability: ρ S-shape | reliability: ρ any deviation | healthy loss reasons mentioning a gap, plateau or convergence | healthy loss curves called overfitting | of these, reasons citing validation loss behind training loss | healthy reliability reasons citing a deviation |
+|---|---|---|---|---|---|---|---|---|
+| InternVL3-38B-AWQ | 0.67 | 0.79 | nan | nan | 79% | 66 of 300 | 97% | 92% |
+| InternVL3-8B | -0.32 | -0.47 | 0.24 | 0.38 | 12% | 300 of 300 | 96% | 0% |
+| Qwen2.5-VL-32B-Instruct-AWQ | 0.48 | 0.43 | 0.03 | 0.09 | 94% | 300 of 300 | 92% | 99% |
+| Qwen2.5-VL-7B-Instruct | 0.27 | 0.20 | 0.20 | 0.25 | 97% | 300 of 300 | 98% | 44% |
+| llava-onevision-qwen2-7b-ov-hf | 0.06 | 0.03 | nan | nan | 0% | 300 of 300 | 0% | 0% |
 
 Healthy held-out models with a train–val loss gap > 0.05: 84%; healthy reliability diagrams with mean |deviation| > 0.05: 69%.
 
