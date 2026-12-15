@@ -198,8 +198,8 @@ python make_figures.py 2 4 S1   # only Figures 2, 4 and S1
 
 Two figures need more than the stored results: Figure 1 retrains one model from its seed and renders its nine plots, and
 Figure 9 adds the numbered callouts to `explorer_capture.png`, a screenshot of the
-[Plot Evidence Explorer](https://akhilesh-vangala.github.io/plot-evidence-explorer/). The report prints Figures 2, 5 and
-8 without the heading line, which its captions replace.
+[Plot Evidence Explorer](https://akhilesh-vangala.github.io/plot-evidence-explorer/). The report uses these PDF files
+unchanged.
 
 ### Every report (CPU only, about 70 minutes on a 10-core laptop)
 
