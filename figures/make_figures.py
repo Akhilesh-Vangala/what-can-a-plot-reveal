@@ -92,11 +92,6 @@ def save(fig, name, tight=True, **pdf):
     print("wrote", name)
 
 
-def heading(fig, text, y):
-    """Descriptive figure title (what is shown, not the conclusion), left-aligned with the figure."""
-    fig.text(0.0, y, text, ha="left", va="bottom", fontsize=8, fontweight="bold")
-
-
 def chance_line(ax, horizontal=False):
     """Chance level of the 7-state task (1/7), labelled by the caller where there is room."""
     (ax.axhline if horizontal else ax.axvline)(1 / 7, color=CHANCE, ls=(0, (1, 1.5)), lw=0.9, zorder=1)
@@ -121,7 +116,7 @@ def label_lines(ax, x, ys, names, color, min_gap):
     for yy, nn in groups:
         fam = {n.rsplit(" ", 1)[0] for n in nn}
         txt = (nn[0].rsplit(" ", 1)[0] + " " + " / ".join(n.rsplit(" ", 1)[1] for n in nn)) if len(fam) == 1 else " / ".join(nn)
-        ax.text(x, float(np.mean(yy)), " " + txt, va="center", ha="left", fontsize=6, color=color)
+        ax.text(x, float(np.mean(yy)), " " + txt, va="center", ha="left", fontsize=6.6, color=color)
 
 
 # ---------------------------------------------------------------- Figure 1: the nine plots
@@ -171,8 +166,8 @@ GLYPH = {"identical in tested pairs": "=", "no difference detected": "≈", "wea
 
 def evidential_map(runs):
     review = json.load(open(RUNS / "review_results.json"))
-    fig, axes = plt.subplots(1, 2, figsize=(W2, 3.05), gridspec_kw=dict(wspace=0.06))
-    fig.subplots_adjust(left=.165, right=.995, top=.75, bottom=.17)
+    fig, axes = plt.subplots(1, 2, figsize=(W2, 2.86), gridspec_kw=dict(wspace=0.06))
+    fig.subplots_adjust(left=.165, right=.995, top=.804, bottom=.18)
     for ax, (title, R) in zip(axes, runs):
         A, Rc = evidential(R)
         grade = {(c["failure"], c["plot"]): c["final"] for c in review.get(R.p.name, {}).get("blind", [])}
@@ -185,32 +180,31 @@ def evidential_map(runs):
                 if g == "revised (B3 detects)":
                     ax.add_patch(Rectangle((a - .44, b - .40), .88, .80, fill=False, ec=B0, lw=1.0))
                 near = .695 <= auc < .7  # would round to 0.70 but is below the cutoff: three decimals
-                ax.text(a, b, f"{auc:.3f}" if near else f"{auc:.2f}", ha="center", va="center", fontsize=6,
+                ax.text(a, b, f"{auc:.3f}" if near else f"{auc:.2f}", ha="center", va="center", fontsize=6.8,
                         color="white" if lab == "identifiable" else INK)
                 if g and GLYPH[g]:
-                    ax.text(a + .43, b - .36, GLYPH[g], ha="right", va="top", fontsize=6.5, color=INK2)
+                    ax.text(a + .43, b - .36, GLYPH[g], ha="right", va="top", fontsize=7, color=INK2)
         ax.set_xlim(-.5, 5.5)
         ax.set_ylim(8.5, -.5)
-        ax.set_xticks(range(6), [FCOL[f] for f in FAIL], fontsize=6.3)
+        ax.set_xticks(range(6), [FCOL[f] for f in FAIL], fontsize=6.8)
         ax.xaxis.tick_top()
-        ax.set_yticks(range(9), [PLAB[s] for s in SPEC] if ax is axes[0] else [])
+        ax.set_yticks(range(9), [PLAB[s] for s in SPEC] if ax is axes[0] else [], fontsize=7)
         clean_heatmap(ax)
         n_id = int(((A >= .7) & (Rc >= .5)).sum())
         n_do = int(((A >= .7) & (Rc < .5)).sum())
         n_rev = collections.Counter(grade.values())["revised (B3 detects)"]
         rev = f" (+{n_rev} B3-detectable)" if n_rev else ""
         ax.set_title(f"{title}\n{n_id} identifiable · {n_do} detect-only · {54 - n_id - n_do - n_rev} blind{rev}",
-                     fontsize=6.8, fontweight="normal", pad=22, linespacing=1.3)
+                     fontsize=7.2, fontweight="normal", pad=22, linespacing=1.25)
     handles = [Patch(fc=MAP["identifiable"], label="Identifiable: detects (AUC ≥ 0.70) and diagnoses (recall ≥ 0.50)"),
                Patch(fc=MAP["detect-only"], label="Detect-only: detects, diagnosis recall < 0.50"),
                Patch(fc=MAP["blind"], label="Blind: AUC < 0.70"),
                Patch(fc=MAP["blind"], ec=B0, lw=1.0, label="Blind, but detected by the larger benchmark B3"),
                Line2D([], [], ls="", marker="$=$", ms=7, mew=0, color=INK2, label="Blind: plot identical to the healthy twin's"),
                Line2D([], [], ls="", marker="$\\approx$", ms=7, mew=0, color=INK2, label="Blind: no difference detected")]
-    fig.legend(handles=handles, loc="upper left", bbox_to_anchor=(0.0, 0.1), ncol=3, handlelength=1.4,
+    fig.legend(handles=handles, loc="upper left", bbox_to_anchor=(0.0, 0.154), ncol=3, handlelength=1.4,
                columnspacing=1.2, handletextpad=0.5, borderaxespad=0, title="Cells show the benchmark's detection AUC (B1*)",
-               title_fontsize=6.5, alignment="left")
-    heading(fig, "Evidential Map: Benchmark Detection AUC for Each Failure and Plot Type (Strongest Severity)", y=.965)
+               title_fontsize=6.8, fontsize=6.8, labelspacing=.35, alignment="left")
     save(fig, "fig2_evidential_map")
 
 
@@ -271,8 +265,8 @@ def design_variants():
             m = re.search(pat, sec)
             rows.append((src, float(m[1]), float(m[2]), float(m[3])))
     names = ["Imbalance detection,\nbin sizes drawn", "Diagnosis,\nbin sizes drawn", "Diagnosis,\nrow-normalized CM"]
-    fig, ax = plt.subplots(figsize=(W1, 1.75))
-    fig.subplots_adjust(left=.29, right=.98, top=.86, bottom=.24)
+    fig, ax = plt.subplots(figsize=(W1, 1.19))
+    fig.subplots_adjust(left=.265, right=.995, top=.99, bottom=.27)
     for src, off, face, lab in (("confirm_synthetic", -.13, BENCH, "Synthetic"),
                                 ("confirm_magic", .13, "white", "Real (MagicTelescope)")):
         R_ = [r for r in rows if r[0] == src]
@@ -280,13 +274,12 @@ def design_variants():
         ax.errorbar([r[1] for r in R_], yy, xerr=[[r[1] - r[2] for r in R_], [r[3] - r[1] for r in R_]], fmt="o", ms=4,
                     mfc=face, mec=BENCH, mew=1, color=BENCH, lw=1, capsize=0, label=lab, zorder=3)
     ax.axvline(0, color=AXIS, lw=.7, zorder=1)
-    ax.set_yticks(range(3), names, fontsize=6.3)
+    ax.set_yticks(range(3), names, fontsize=6.6, linespacing=1.05)
     ax.set_ylim(2.5, -.5)
     ax.spines["left"].set_visible(False)
     ax.set_xlim(-.12, .42)
     ax.set_xlabel("Change vs. the standard design (95% CI)")
-    ax.legend(loc="lower right", handletextpad=.2, borderaxespad=0)
-    heading(fig, "Effect of Two Plot Design Variants", y=.94)
+    ax.legend(loc="lower right", handletextpad=.2, borderaxespad=0, labelspacing=.3, fontsize=6.6)
     save(fig, "fig5_design_variants")
 
 
@@ -399,8 +392,8 @@ def stereotypes(R):
 def positive_probe():
     P = json.load(open(RUNS / "positive/positive_results.json"))
     names = sorted({k.split("|")[0] for k in P["positive"]}, key=rorder)
-    fig, (ax, bx, cx) = plt.subplots(1, 3, figsize=(W2, 2.0), gridspec_kw=dict(width_ratios=[2.3, 1, 1], wspace=.12))
-    fig.subplots_adjust(left=.13, right=.99, top=.78, bottom=.16)
+    fig, (ax, bx, cx) = plt.subplots(1, 3, figsize=(W2, 1.85), gridspec_kw=dict(width_ratios=[2.3, 1, 1], wspace=.12))
+    fig.subplots_adjust(left=.115, right=.99, top=.765, bottom=.165)
     for i, n in enumerate(names):
         for b, f in enumerate(FAIL):
             c = P["positive"][f"{n}|synthetic"]["cells"][f]
@@ -409,14 +402,14 @@ def positive_probe():
             ax.add_patch(Rectangle((b - .5, i - .5), 1, 1, fc=fc, ec="white", lw=1.2))
             if c.get("passed"):
                 ax.add_patch(Rectangle((b - .42, i - .38), .84, .76, fill=False, ec=INK, lw=1.1))
-            ax.text(b, i, "–" if np.isnan(auc) else f"{auc:.2f}", ha="center", va="center", fontsize=6, color=INK)
+            ax.text(b, i, "–" if np.isnan(auc) else f"{auc:.2f}", ha="center", va="center", fontsize=6.8, color=INK)
     ax.set_xlim(-.5, 5.5)
     ax.set_ylim(len(names) - .5, -.5)
-    ax.set_xticks(range(6), [FCOL[f] + ("†" if f == "label_noise" else "") for f in FAIL], fontsize=6.2)
+    ax.set_xticks(range(6), [FCOL[f] + ("†" if f == "label_noise" else "") for f in FAIL], fontsize=6.6)
     ax.xaxis.tick_top()
-    ax.set_yticks(range(len(names)), [rl(n) for n in names])
+    ax.set_yticks(range(len(names)), [rl(n) for n in names], fontsize=6.8)
     clean_heatmap(ax)
-    ax.set_title("A  Detection of Blatant Failures on Their Textbook Plot", y=1.3)
+    ax.set_title("A  Detection of Blatant Failures on Their Textbook Plot", y=1.28)
     probe = P["probe"]
     pn = sorted(probe, key=rorder)
     r_read = [float(np.mean([probe[n][f"lc_loss|{q}"]["corr"] for q in ("train_last", "val_last", "val_best")])) for n in pn]
@@ -425,9 +418,9 @@ def positive_probe():
     pos = [names.index(n) for n in pn]
     bx.barh(pos, r_read, color=READER, height=.55)
     for p_, v in zip(pos, r_read):
-        bx.text(v + .02, p_, f"{v:.2f}", ha="left", va="center", fontsize=6, color=INK2)
+        bx.text(v + .02, p_, f"{v:.2f}", ha="left", va="center", fontsize=6.6, color=INK2)
     cx.axvline(true, color=BENCH, lw=1.2)
-    cx.text(true, -.62, f"True values {true:.2f}", ha="right", va="bottom", fontsize=6, color=BENCH)
+    cx.text(true, -.62, f"True values {true:.2f}", ha="right", va="bottom", fontsize=6.6, color=BENCH)
     cx.scatter(own, pos, color=READER, s=18, zorder=3, lw=0)
     for x_ in (bx, cx):
         x_.set_ylim(len(names) - .5, -.5)
@@ -438,10 +431,10 @@ def positive_probe():
     cx.set_xlim(.3, 1)
     bx.set_xlabel("Correlation, read vs. true")
     cx.set_xlabel("Overfitting AUC")
-    bx.set_title("B  Loss Values Read\n     from the Plot", y=1.3)
-    cx.set_title("C  Overfitting Detected\n     from Own Readings", y=1.3)
+    bx.set_title("B  Loss Values Read\n     from the Plot", y=1.28)
+    cx.set_title("C  Overfitting Detected\n     from Own Readings", y=1.28)
     ax.legend(handles=[Patch(fill=False, ec=INK, lw=1.1, label="Detected (AUC ≥ 0.80) and named (≥ 50%)")],
-              loc="upper left", bbox_to_anchor=(0, -.02), borderaxespad=0, handlelength=1.4)
+              loc="upper left", bbox_to_anchor=(0, -.02), borderaxespad=0, handlelength=1.4, fontsize=6.6)
     save(fig, "fig7_positive_probe")
 
 
@@ -519,24 +512,24 @@ def read_then_reason():
                         p.append(int(np.argmax(v)))
             direct[sp].append(bal(np.array(y), np.array(p)))
     ceil = R["ceiling"]["per_plot"]  # rule on exact values (score_rtr.py), the ceiling in RTR_RESULTS.md
-    fig, ax = plt.subplots(figsize=(W1, 2.45))
-    fig.subplots_adjust(left=.28, right=.97, top=.84, bottom=.42)
+    fig, ax = plt.subplots(figsize=(W1, 1.51))
+    fig.subplots_adjust(left=.245, right=.985, top=.93, bottom=.385)
     y = np.arange(len(specs))
     for off, data, col, face, lab in ((-.16, direct, READER_LIGHT, "white", "Readers diagnose directly"),
                                       (.16, rtr_acc, READER, READER, "Readers read values, a rule diagnoses")):  # noqa: E501
         ax.hlines(y + off, [min(data[s]) for s in specs], [max(data[s]) for s in specs], color=col, lw=2.2, zorder=2)
         ax.scatter([np.median(data[s]) for s in specs], y + off, s=20, fc=face, ec=READER, lw=1, zorder=3,
-                   label=lab + " (median, range of 5)")
+                   label=lab)
     ax.vlines([ceil[s] for s in specs], y - .34, y + .34, color=BENCH, lw=1.6, zorder=4, label="Rule on exact values (ceiling)")
     chance_line(ax)
-    ax.text(1 / 7, -.58, "Chance", ha="center", va="bottom", fontsize=6, color=INK2)
-    ax.set_yticks(y, [PLAB[s] for s in specs])
-    ax.set_ylim(len(specs) - .45, -.75)
+    ax.text(1 / 7, -.62, "Chance", ha="center", va="bottom", fontsize=6.6, color=INK2)
+    ax.set_yticks(y, [PLAB[s] for s in specs], fontsize=6.8)
+    ax.set_ylim(len(specs) - .42, -.55)
     ax.spines["left"].set_visible(False)
     ax.set_xlim(0, .5)
-    ax.set_xlabel("Balanced diagnosis accuracy, 7 states")
-    ax.legend(loc="upper left", bbox_to_anchor=(-.38, -.36), ncol=1, borderaxespad=0, handletextpad=.3, fontsize=6.2)
-    heading(fig, "Direct Diagnosis vs. Reading Values with a Fixed Rule", y=.93)
+    ax.set_xlabel("Balanced diagnosis accuracy, 7 states (median and range of 5 readers)", x=.37)
+    ax.legend(loc="upper left", bbox_to_anchor=(-.33, -.43), ncol=2, borderaxespad=0, handletextpad=.3,
+              handlelength=1.3, columnspacing=1, labelspacing=.3, fontsize=6.6)
     save(fig, "fig8_read_then_reason")
 
 
@@ -551,8 +544,8 @@ def sets_and_readers():
     from sklearn.model_selection import StratifiedKFold
     from sklearn.pipeline import make_pipeline
     from sklearn.preprocessing import StandardScaler
-    fig, (ax, bx) = plt.subplots(1, 2, figsize=(W2, 2.45), gridspec_kw=dict(width_ratios=[1, 1.35], wspace=.3))
-    fig.subplots_adjust(left=.075, right=.87, top=.88, bottom=.2)
+    fig, (ax, bx) = plt.subplots(1, 2, figsize=(W2, 1.95), gridspec_kw=dict(width_ratios=[1, 1.35], wspace=.24))
+    fig.subplots_adjust(left=.062, right=.868, top=.9, bottom=.175)
     b0s = []
     for name, face, ls, lab in (("confirm_synthetic", BENCH, "-", "Synthetic"), ("confirm_magic", "white", "--", "Real")):
         S = json.load(open(RUNS / name / "plotsets.json"))
@@ -565,9 +558,9 @@ def sets_and_readers():
         ax.plot(range(4), [g[1] for g in groups], ls=ls, marker="o", ms=4.5, mfc=face, mec=BENCH, mew=1, color=BENCH, lw=1,
                 label=lab, zorder=3)
         ax.axhline(b0, color=B0, lw=.9, ls=ls, zorder=2)
-    ax.text(-.15, max(b0s) + .008, f"Full model state (B0): {b0s[0]:.2f} synthetic, {b0s[1]:.2f} real", fontsize=6,
+    ax.text(-.27, max(b0s) + .008, f"Full model state (B0): {b0s[0]:.2f} synthetic, {b0s[1]:.2f} real", fontsize=6.6,
             color=B0, va="bottom")
-    ax.set_xticks(range(4), [g[0] for g in groups], fontsize=6.3)
+    ax.set_xticks(range(4), [g[0] for g in groups], fontsize=6.6)
     ax.set_xlim(-.3, 3.3)
     ax.set_ylim(.5, .9)
     ax.set_ylabel("Benchmark balanced accuracy")
@@ -635,11 +628,11 @@ def sets_and_readers():
     ceil = bal(np.array([CLASSES.index(V[k]["failure"]) for k in V if V[k]["split"] == "test"]),
                exact[specs].predict(np.array([feats(V[k]["values"], specs) for k in V if V[k]["split"] == "test"])))
     bx.axhline(ceil, color=BENCH, lw=1.1, ls="--", zorder=2)
-    bx.text(-.1, ceil + .012, f"Rule on exact values, all five plots (ceiling) {ceil:.2f}", fontsize=6, color=BENCH, va="bottom")
+    bx.text(-.1, ceil + .012, f"Rule on exact values, all five plots (ceiling) {ceil:.2f}", fontsize=6.6, color=BENCH, va="bottom")
     chance_line(bx, horizontal=True)
-    bx.text(3.95, 1 / 7 - .015, "Chance", fontsize=6, color=INK2, va="top", ha="right")
+    bx.text(3.95, 1 / 7 - .015, "Chance", fontsize=6.6, color=INK2, va="top", ha="right")
     label_lines(bx, 4.08, np.array(ends), labels, READER, min_gap=.03)
-    bx.set_xticks(range(5), steps, fontsize=6.2)
+    bx.set_xticks(range(5), steps, fontsize=6.6)
     bx.set_xlim(-.2, 4.05)
     bx.set_ylim(0, .85)
     bx.set_ylabel("Balanced diagnosis accuracy")
