@@ -14,13 +14,13 @@ data), plant one of six known failures in most of them, render nine standard dia
 with statistical benchmarks, and compare vision-language-model readers against those bounds. The central distinction
 is **detection** (something is wrong) versus **diagnosis** (which failure it is).
 
-![Evidential map](figures/fig1_evidential_map.png)
+![Evidential map](figures/fig2_evidential_map.png)
 
 *The evidential map (strongest severity, both data sources): for every failure × plot cell, whether the plot carries
 enough evidence to diagnose the failure (identifiable), only to detect it (detect-only), or neither (blind). Numbers are
 the benchmark's detection AUC (B1*); in blind cells, = marks a plot identical to the healthy twin's, ≈ no detectable
 difference (two-sample test), and unmarked cells a weak signal (a difference exists, but no estimator reaches AUC 0.70);
-the outlined cell is blind for B1* but detectable by the stronger image benchmark B3 (distribution shift on
+the outlined cell is blind for B1* but detected by the larger image benchmark B3 (distribution shift on
 precision–recall, real data). The class-imbalance × ROC cells are detected from the exact plotted values, whose TPR steps
 give the number of test positives; from the image alone, B2 reaches 0.80 (simulated) and 0.59 (real).*
 
@@ -32,10 +32,12 @@ give the number of test positives; from the image alone, B2 reaches 0.80 (simula
 - **Design choices change the evidence.** Drawing bin sizes on the reliability diagram raises class-imbalance
   detection by 0.25–0.33; row-normalizing the confusion matrix lowers diagnosis.
 - **AI readers diagnose near chance** (0.142–0.165 on simulated and 0.135–0.160 on real data, against 0.416–0.458 for
-  the image benchmark; at most 0.18 under every prompt control) and fail even on blatant failures. Their answers follow the plot type: four of five readers call every healthy
+  the image benchmark; at most 0.18 under every prompt control). Even blatant failures are rarely both detected and named:
+  no reader passes more than one of five. Their answers follow the plot type: four of five readers call every healthy
   loss curve "overfitting".
-- **Readers fail at reasoning more than at reading.** Four of five read loss-curve values almost exactly (r = 0.95–1.00);
-  letting them only read values while a fixed rule diagnoses raises balanced accuracy by 0.12–0.15.
+- **Separating reading from judging helps.** Four of five read loss-curve values almost exactly (r = 0.95–1.00);
+  letting them only read values while a fixed rule diagnoses raises every reader's balanced accuracy by 0.05–0.15
+  (0.12–0.15 if unusable direct answers count as wrong; all 95% CIs exclude zero).
 - **The map transfers to real failures.** On 26 verified real-world cases it predicts whether a plot detects the
   failure in 71% of 234 case–plot pairs; detection transfers better than diagnosis.
 
@@ -59,7 +61,8 @@ give the number of test positives; from the image alone, B2 reaches 0.80 (simula
 - **RQ3.** Do design choices and interventions (evidence badges, companion views) change what a plot carries and what
   readers do?
 
-Eight hypotheses were fixed before the confirmatory run (2026-10-11; models trained 2026-10-12/13), with their tests:
+Eight hypotheses were fixed on 2026-10-11, after development runs with separate models and before the confirmatory run
+(models trained 2026-10-12/13), with their tests:
 bootstrap CIs over held-out test models (300–1,000 resamples), paired bootstrap for differences, χ² for H6, an equivalence
 test (TOST, margin 0.03) for H8b, and Holm correction within each hypothesis family. H1–H6 are tested on both data
 sources, H7–H8 on simulated data.
@@ -144,7 +147,8 @@ code/
   rebuild_features.py        rebuild the healthy and strongest-severity training models from seeds (verified)
   make_dataset.py            plot dataset release
   runs/                      results: every reader answer, benchmark result and report (images are not stored)
-figures/                     figures 1–9 as PDF and PNG (make_figures.py)
+figures/                     figures 1–9 (numbered as in the project report) and S1–S2 as PDF and PNG (make_figures.py);
+                             explorer_capture.png is the screenshot used in figure 9
 hpc/                         Slurm jobs: bundle builder, job generator, launcher, vLLM reader, image benchmarks B2/B3
 requirements.txt             tested versions
 ```
@@ -183,11 +187,19 @@ reports are stored in `code/runs/`. On macOS, OpenML downloads may need `export 
 
 ### Figures
 
-The figures are drawn from the stored results only (seconds, no download):
+One script draws all figures from the stored results (about 10 seconds, no download). Figures 1–9 have the numbers and
+content of the figures in the project report; S1 and S2 are supplementary and not in the report.
 
 ```bash
-cd figures && python make_figures.py          # all nine; or e.g. `python make_figures.py 1 7` for figures 1 and 7
+cd figures
+python make_figures.py          # all figures
+python make_figures.py 2 4 S1   # only Figures 2, 4 and S1
 ```
+
+Two figures need more than the stored results: Figure 1 retrains one model from its seed and renders its nine plots, and
+Figure 9 adds the numbered callouts to `explorer_capture.png`, a screenshot of the
+[Plot Evidence Explorer](https://akhilesh-vangala.github.io/plot-evidence-explorer/). The report prints Figures 2, 5 and
+8 without the heading line, which its captions replace.
 
 ### Every report (CPU only, about 70 minutes on a 10-core laptop)
 
@@ -257,17 +269,22 @@ Anthropic API key in `ANTHROPIC_API_KEY` or the macOS Keychain; no key is stored
 ### What the AI readers do
 
 - AI readers diagnose near chance (0.142–0.165) against 0.441–0.458 for the image benchmark (real data: 0.135–0.160
-  against 0.416–0.448), and stay at most 0.18 with few-shot examples, with the exact values as text, with reworded or describe-first
-  prompts, and on blatant failures. Answers follow plot type: four of five readers call every healthy loss curve
+  against 0.416–0.448), and stay at most 0.18 with few-shot examples, with the exact values as text, and with reworded or
+  describe-first prompts. Blatant failures are rarely both detected and named, even on their textbook plot: no reader
+  passes more than one of five. Answers follow plot type: four of five readers call every healthy loss curve
   "overfitting".
 - Four of five readers read loss-curve values almost exactly (r = 0.95–1.00), but not the epoch where validation loss
   is lowest (r = 0.35–0.75). Separating reading from reasoning (readers only read drawn values, a fixed rule
-  diagnoses) raises balanced accuracy by 0.12–0.15 on the same models and plots, to 0.21–0.29 (ceiling 0.39): four
+  diagnoses) raises every reader's balanced accuracy on the same models and plots, to 0.21–0.29 (ceiling 0.39): four
   of five readers come close to the ceiling on loss curves and confusion matrices, while reading positions and areas
-  (reliability points, ROC, histograms) becomes the bottleneck.
-- Readers apply textbook cues ("gap between curves", "off the diagonal") without a sense of magnitude; with values
-  printed on the plot and a rule trained on each reader's own readings, the best readers reach 0.68–0.69 on five plots
-  (ceiling 0.76; Figure 9B), while their direct diagnosis of the same annotated plots stays at chance.
+  (reliability points, ROC, histograms) becomes the bottleneck. The size of the gain depends on how unusable direct
+  answers (no state named, 0–27% per reader on these items) are scored: 0.05–0.15 when they are excluded, as in the
+  7-way accuracies above, and 0.12–0.15 when they count as wrong; every 95% CI excludes zero under both policies
+  ([`ROBUSTNESS.md`](code/runs/confirm_synthetic/ROBUSTNESS.md)).
+- Readers apply textbook cues ("gap between curves", "off the diagonal") without a sense of magnitude. On the readings of
+  all five plots together, the fixed rule reaches at most 0.35 (0.76 on exact values); with values printed on three of
+  the plots and a rule trained on each reader's own readings, the best readers reach 0.68–0.69 (Figure 4B), while their
+  direct diagnosis of the same annotated plots stays at chance.
 
 ### Frontier reader: Claude Opus 5.5 (exploratory)
 
@@ -308,7 +325,7 @@ intervention data (simulated, 4 readers, 26,427 answers) an evidence badge chang
 - **What "blind" means.** Of the 15 (simulated) / 17 (real) cells below AUC 0.70 for the default benchmark, 5 / 7
   are identical in tested pairs (the plotted values equal those of the failing model's healthy twin), 4 / 5 show no
   difference in a kernel two-sample test, and 6 / 4 carry a weak signal (a difference exists, but no estimator reaches
-  AUC 0.70). The stronger image benchmark B3 (mean AUC 0.78 / 0.76) never exceeds the earlier benchmarks by more than
+  AUC 0.70). The larger image benchmark B3 (mean AUC 0.78 / 0.76) never exceeds the earlier benchmarks by more than
   0.05; one cell becomes detectable (distribution shift on precision–recall, real data, AUC 0.72), leaving 15 / 16
   blind cells. Every simulated blind cell and 14 of 17 real ones are certified or robust (identical to the healthy
   twin, or CI upper bound and every estimator below 0.70); over 25 cutoff pairs (AUC 0.60–0.80 × recall 0.30–0.70),
@@ -340,7 +357,8 @@ carry a measured condition, mostly the dataset's natural class imbalance. Report
 The evidential map condensed into one table: [`code/runs/PLOT_GUIDE.md`](code/runs/PLOT_GUIDE.md). Checked on the
 verified real-world failures, which the guide never saw: for the 21 cases whose failure has a diagnosing plot, the
 recommended plot detects the real failure in 16 and also names it in 13 (7 of 8 on the original ten cases, 6 of 13 on
-the added ones); plots listed as "cannot show" name the failure in 2 of 70 case–plot pairs. Of the 8 misses, 7 are
+the added ones); plots listed as "cannot show" still detect a difference in 15 of 70 case–plot pairs but name the failure
+in only 2. Of the 8 misses, 7 are
 overfitting or leakage cases: in three overfitting cases the recommended plot detects the failure but the
 synthetic-trained benchmark assigns another label; in the other five it does not detect the real failure. On real
 data, detection transfers better than diagnosis. A naming rate is always read together with its detection AUC
@@ -348,17 +366,21 @@ data, detection transfers better than diagnosis. A naming rate is always read to
 
 ### Figures
 
+Figures 1–9 are numbered as in the project report.
+
 | Figure | What it shows |
 |---|---|
-| [1](figures/fig1_evidential_map.png) | Evidential map: detection AUC and label of every failure × plot cell, both data sources |
-| [2](figures/fig2_diagnosis_by_plot.png) | Diagnosis accuracy of each single plot vs. the full model state and the AI readers |
-| [3](figures/fig3_design_variants.png) | Effect of two design variants (bin sizes on the reliability diagram, row-normalized confusion matrix) |
-| [4](figures/fig4_readers_controls.png) | Readers under prompt controls; answers unchanged when the plot is hidden |
-| [5](figures/fig5_stereotypes.png) | Most common reader answer on healthy models, per plot type (hatched: the reader's top probability was tied across states, so the answer names no single state) |
-| [6](figures/fig6_positive_probe.png) | Positive control (blatant failures) and value-reading probe |
-| [7](figures/fig7_realworld.png) | Real-world check: map vs. real detection; readers on real failures |
-| [8](figures/fig8_read_then_reason.png) | Direct diagnosis vs. reading values with a fixed rule |
-| [9](figures/fig9_sets_and_readers.png) | Diagnosis from sets of plots; readers from direct diagnosis to reading + rule |
+| [1](figures/fig1_nine_plots.png) | The nine diagnostic plots, for one held-out healthy model, as the AI readers saw them |
+| [2](figures/fig2_evidential_map.png) | Evidential map: detection AUC and label of every failure × plot cell, both data sources |
+| [3](figures/fig3_diagnosis_by_plot.png) | Diagnosis accuracy of each single plot vs. the full model state and the AI readers |
+| [4](figures/fig4_sets_and_readers.png) | Diagnosis from sets of plots; readers from direct diagnosis to reading + rule (unusable direct answers count as wrong) |
+| [5](figures/fig5_design_variants.png) | Effect of two design variants (bin sizes on the reliability diagram, row-normalized confusion matrix) |
+| [6](figures/fig6_stereotypes.png) | Most common reader answer on healthy models, per plot type (hatched: the reader's top probability was tied across states, so the answer names no single state) |
+| [7](figures/fig7_positive_probe.png) | Positive control (blatant failures) and value-reading probe |
+| [8](figures/fig8_read_then_reason.png) | Direct diagnosis (unusable answers excluded) vs. reading values with a fixed rule, per plot |
+| [9](figures/fig9_explorer.png) | The Plot Evidence Explorer: miscalibration on the reliability diagram |
+| [S1](figures/figS1_readers_controls.png) | Supplementary: readers under prompt controls; answers unchanged when the plot is hidden |
+| [S2](figures/figS2_realworld.png) | Supplementary: real-world check, map vs. real detection; readers on real failures |
 
 Each figure is also stored as a vector PDF in [`figures/`](figures/).
 
@@ -376,14 +398,14 @@ Each figure is also stored as a vector PDF in [`figures/`](figures/).
 | Read-then-reason | `confirm_synthetic/RTR_RESULTS.md` | `rtr.py`, `rtr_prepare.py`, `score_rtr.py` |
 | Read-then-reason minus direct diagnosis (paired, with CIs), map cutoffs | `confirm_synthetic/ROBUSTNESS.md` | `robustness_checks.py` |
 | Plot sets; values printed on the plot | `confirm_synthetic/SETS_ANNOTATED_RESULTS.md` | `prepare_sets_annotated.py`, `score_sets_annotated.py` |
-| Rule trained on each reader's own readings | Figure 9B | `figures/make_figures.py` |
+| Rule trained on each reader's own readings | `confirm_synthetic/EXPLORATORY_ANALYSES.md`; Figure 4B | `exploratory_analyses.py`, `figures/make_figures.py` |
 | Why readers fail (cues, real-world false alarms, plot sets) | `confirm_synthetic/EXPLORATORY_ANALYSES.md` | `exploratory_analyses.py` |
 | What each redesign changes | `REDESIGNS.md` | `redesigns.py` |
 | Real-world cases: verification, map transfer, readers, re-read check | `realworld/report.md`, `TRANSFER.md`, `TRANSFER_PROP.md`, `REALWORLD_RESULTS.md` | `realworld.py`, `rw_transfer.py`, `score_realworld.py` |
 | Plot guide and its check on real failures | `PLOT_GUIDE.md`, `realworld/GUIDE_CHECK.md` | `plot_guide.py`, `guide_check.py` |
 | Frontier reader | `FRONTIER_RESULTS.md`, `realworld/frontier/REALWORLD_RESULTS.md` | `claude_read.py`, `score_frontier.py` |
 | Evidential map as data | `confirm_*/evidential_map.json` | `export_map.py` |
-| Figures 1–9 | `figures/` | `figures/make_figures.py` |
+| Figures 1–9, S1, S2 | `figures/` | `figures/make_figures.py` |
 
 ## Notes on the runs
 
