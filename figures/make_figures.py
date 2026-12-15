@@ -1,6 +1,11 @@
-"""Figures 1–9, computed from the result files (no hand-entered numbers).
+"""Figures 1–9, numbered as in the project report, and two supplementary figures (S1, S2).
 
-  python make_figures.py        -> fig1_evidential_map ... fig9_sets_and_readers (.pdf + .png) in this folder
+  python make_figures.py          -> fig1_nine_plots ... fig9_explorer, figS1_..., figS2_... (.pdf + .png) in this folder
+  python make_figures.py 2 4 S1   -> only these figures
+
+Every number is computed from the result files in code/runs/ (none is entered by hand). Figure 1 retrains one model from
+its seed (seconds) and renders its nine plots; Figure 9 adds the numbered callouts to explorer_capture.png, a screenshot
+of the Plot Evidence Explorer.
 
 One design system for every figure:
   blue        evidence in the plot (benchmarks B1 / B2 / B1*, rules on exact values)
@@ -20,6 +25,7 @@ import sys
 
 import matplotlib.pyplot as plt
 import numpy as np
+from PIL import Image
 from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch, Rectangle
@@ -78,9 +84,10 @@ def rorder(name):
     return READERS.index(rid(name))
 
 
-def save(fig, name):
-    fig.savefig(HERE / f"{name}.pdf", bbox_inches="tight", pad_inches=0.01, metadata={"CreationDate": None})  # reproducible
-    fig.savefig(HERE / f"{name}.png", dpi=300, bbox_inches="tight", pad_inches=0.01)
+def save(fig, name, tight=True, **pdf):
+    box = dict(bbox_inches="tight", pad_inches=0.01) if tight else {}
+    fig.savefig(HERE / f"{name}.pdf", metadata={"CreationDate": None}, **box, **pdf)  # reproducible
+    fig.savefig(HERE / f"{name}.png", dpi=300, **box)
     plt.close(fig)
     print("wrote", name)
 
@@ -117,7 +124,35 @@ def label_lines(ax, x, ys, names, color, min_gap):
         ax.text(x, float(np.mean(yy)), " " + txt, va="center", ha="left", fontsize=6, color=color)
 
 
-# ---------------------------------------------------------------- Figure 1: evidential map
+# ---------------------------------------------------------------- Figure 1: the nine plots
+def nine_plots(run="m_healthy_3"):
+    """The nine plots of one held-out healthy synthetic model, drawn as the AI readers saw them (at 160 dpi instead of 100)."""
+    from plotreveal import plots
+    from plotreveal.world import train_run
+    from rebuild_features import config
+    meta = json.load(open(RUNS / "confirm_synthetic/meta.json"))
+    state = train_run(config(run, "synthetic", meta))
+    assert state["deploy_acc"] == meta["deploy_acc"][run], "model not reproduced"
+    rows = [["lc_loss", "lc_acc", "roc", "pr", "dist"], ["rel", "rel_n", "cm", "cm_norm"]]
+    W, H, w, h = 7.13, 2.64, 512 / 360, 384 / 360  # figure and panel size, inches
+    cell = W / 5
+    with plt.style.context("default"):  # the readers' images use matplotlib's default style
+        img = {s: plots.render(plots.mark_table(state, s), s, dpi=160) for r in rows for s in r}
+    fig = plt.figure(figsize=(W, H))
+    for r, (row, bottom, title) in enumerate(zip(rows, (99.7 / 72, 0), (181.5 / 72, 89 / 72))):
+        for k, s in enumerate(row):
+            left = (k + r / 2) * cell
+            ax = fig.add_axes([(left + (cell - w) / 2) / W, bottom / H, w / W, h / H])
+            ax.imshow(img[s], interpolation="none")
+            ax.axis("off")
+            fig.text((left + cell / 2) / W, title / H, PLAB[s], ha="center", fontsize=7, fontweight="bold")
+            if s in ("rel_n", "cm_norm"):
+                fig.text((left + cell / 2) / W, (title - 8.5 / 72) / H, "design variant", ha="center", fontsize=6,
+                         fontstyle="italic", color=INK2)
+    save(fig, "fig1_nine_plots", tight=False)
+
+
+# ---------------------------------------------------------------- Figure 2: evidential map
 def evidential(R):
     j = R.top
     A, Rc = np.zeros((6, 9)), np.zeros((6, 9))
@@ -134,7 +169,7 @@ def evidential(R):
 GLYPH = {"identical in tested pairs": "=", "no difference detected": "≈", "weak signal": "", "revised (B3 detects)": ""}
 
 
-def fig1(runs):
+def evidential_map(runs):
     review = json.load(open(RUNS / "review_results.json"))
     fig, axes = plt.subplots(1, 2, figsize=(W2, 3.05), gridspec_kw=dict(wspace=0.06))
     fig.subplots_adjust(left=.165, right=.995, top=.75, bottom=.17)
@@ -169,54 +204,63 @@ def fig1(runs):
     handles = [Patch(fc=MAP["identifiable"], label="Identifiable: detects (AUC ≥ 0.70) and diagnoses (recall ≥ 0.50)"),
                Patch(fc=MAP["detect-only"], label="Detect-only: detects, diagnosis recall < 0.50"),
                Patch(fc=MAP["blind"], label="Blind: AUC < 0.70"),
-               Patch(fc=MAP["blind"], ec=B0, lw=1.0, label="Blind, but detectable by the stronger benchmark B3"),
+               Patch(fc=MAP["blind"], ec=B0, lw=1.0, label="Blind, but detected by the larger benchmark B3"),
                Line2D([], [], ls="", marker="$=$", ms=7, mew=0, color=INK2, label="Blind: plot identical to the healthy twin's"),
                Line2D([], [], ls="", marker="$\\approx$", ms=7, mew=0, color=INK2, label="Blind: no difference detected")]
     fig.legend(handles=handles, loc="upper left", bbox_to_anchor=(0.0, 0.1), ncol=3, handlelength=1.4,
                columnspacing=1.2, handletextpad=0.5, borderaxespad=0, title="Cells show the benchmark's detection AUC (B1*)",
                title_fontsize=6.5, alignment="left")
     heading(fig, "Evidential Map: Benchmark Detection AUC for Each Failure and Plot Type (Strongest Severity)", y=.965)
-    save(fig, "fig1_evidential_map")
+    save(fig, "fig2_evidential_map")
 
 
-# ---------------------------------------------------------------- Figure 2: diagnosis by plot
+# ---------------------------------------------------------------- Figure 3: diagnosis by plot
 def h5_readers(R):
     txt = (RUNS / "confirm_synthetic/CONFIRM_RESULTS.md").read_text()
     sec = txt.split(f"## H5 [{R.p.name}]")[1].split("\n## ")[0]
     return [float(x) for x in re.findall(r"reader ([0-9.]+) vs B2", sec)]
 
 
-def fig2(runs):
-    fig, axes = plt.subplots(1, 2, figsize=(W2, 2.55), sharey=True, gridspec_kw=dict(wspace=0.08))
-    fig.subplots_adjust(left=.19, right=.99, top=.85, bottom=.16)
+def diagnosis_by_plot(runs):
+    """One plot at a time: benchmark B1 on both data sources, next to the full model state and the AI readers."""
+    fig, ax = plt.subplots(figsize=(W1, 2.15))
+    fig.subplots_adjust(left=.315, right=.995, top=.855, bottom=.15)
     y = np.arange(9)
-    for ax, (title, R) in zip(axes, runs):
+    acc, full, rd = [], [], []
+    for _, R in runs:
         d = R.dia[R.top]
-        b0 = d["B0"]["balanced_acc"]
-        vals = [d[s]["balanced_acc"] for s in SPEC]
-        rd = h5_readers(R)
-        ax.axvspan(min(rd), max(rd), color=READER, alpha=.35, lw=0, zorder=0)
-        ax.barh(y, vals, color=BENCH, height=.62, zorder=2)
-        for i, v in enumerate(vals):
-            ax.text(v + .008, i, f"{v:.2f}", va="center", fontsize=6, color=INK2)
-        ax.axvline(b0, color=B0, lw=1.3, zorder=3)
-        ax.text(b0 - .012, -.75, f"Full model state (B0) {b0:.2f}", ha="right", va="bottom", fontsize=6.3, color=B0)
-        ax.text(max(rd) + .008, -1.55, f"AI readers {min(rd):.3f}–{max(rd):.3f}", ha="left", va="bottom", fontsize=6.3,
-                color=READER)
-        ax.text(max(rd) + .008, -.75, "Chance (dotted)", ha="left", va="bottom", fontsize=6, color=INK2)
-        chance_line(ax)
-        ax.set_xlim(0, .9)
-        ax.set_ylim(8.6, -2.0)
-        ax.set_yticks(y, [PLAB[s] for s in SPEC])
-        ax.spines["left"].set_visible(False)
-        ax.set_xlabel("Balanced diagnosis accuracy, 7 states (benchmark B1, one plot)")
-        ax.set_title(title)
-    heading(fig, "Diagnosis Accuracy of Each Single Plot, the Full Model State and the AI Readers", y=.95)
-    save(fig, "fig2_diagnosis_by_plot")
+        full.append(d["B0"]["balanced_acc"])
+        acc.append([d[s]["balanced_acc"] for s in SPEC])
+        rd += h5_readers(R)
+    ax.fill_betweenx([-.5, 8.55], min(rd), max(rd), color=READER, alpha=.35, lw=0, zorder=0)
+    chance_line(ax)
+    ax.hlines(y, 0, .86, color=GRID, lw=.6, zorder=0)
+    for v, face in zip(acc, (BENCH, "white")):
+        ax.plot(v, y, "o", ms=5, mfc=face, mec=BENCH, mew=1.1, zorder=4 if face == "white" else 3)
+    for i in y:
+        ax.plot([acc[0][i], acc[1][i]], [i, i], color=BENCH, lw=1, alpha=.45, zorder=2)
+        ax.text(.985, i, f"{acc[0][i]:.2f} / {acc[1][i]:.2f}", transform=ax.get_yaxis_transform(), ha="right", va="center",
+                fontsize=6.3, color=INK2)
+    ax.vlines(full, -.5, 8.55, color=B0, lw=1.1, ls=["-", (0, (4, 2))], zorder=3)
+    ax.text(np.mean(full), -.62, f"Full model state\n(B0) {full[0]:.2f} / {full[1]:.2f}", ha="center", va="bottom", fontsize=6.3,
+            color=B0, linespacing=1.05)
+    ax.text(min(rd) - .03, -.62, f"AI readers\n{min(rd):.2f}–{max(rd):.2f}", ha="left", va="bottom", fontsize=6.3,
+            color=READER, linespacing=1.05)
+    handles = [Line2D([], [], ls="", marker="o", ms=4.5, mfc=f, mec=BENCH, mew=1) for f in (BENCH, "white")]
+    ax.legend(handles, ["Synthetic", "Real"], loc="lower center", bbox_to_anchor=(.46, .99), ncol=1, handletextpad=.1,
+              borderaxespad=0, labelspacing=.15, fontsize=6.3)
+    ax.set_xlim(0, 1.06)
+    ax.set_ylim(8.55, -.55)
+    ax.set_xticks(np.arange(0, .81, .2))
+    ax.set_yticks(y, [PLAB[s] for s in SPEC])
+    ax.spines["left"].set_visible(False)
+    ax.spines["bottom"].set_bounds(0, .86)
+    ax.set_xlabel("Balanced diagnosis accuracy, 7 states", x=.4)
+    save(fig, "fig3_diagnosis_by_plot")
 
 
-# ---------------------------------------------------------------- Figure 3: design variants
-def fig3():
+# ---------------------------------------------------------------- Figure 5: design variants
+def design_variants():
     txt = (RUNS / "confirm_synthetic/CONFIRM_RESULTS.md").read_text()
     rows = []
     for src in ("confirm_synthetic", "confirm_magic"):
@@ -243,10 +287,10 @@ def fig3():
     ax.set_xlabel("Change vs. the standard design (95% CI)")
     ax.legend(loc="lower right", handletextpad=.2, borderaxespad=0)
     heading(fig, "Effect of Two Plot Design Variants", y=.94)
-    save(fig, "fig3_design_variants")
+    save(fig, "fig5_design_variants")
 
 
-# ---------------------------------------------------------------- Figure 4: readers under controls
+# ---------------------------------------------------------------- Figure S1: readers under controls
 def grab(txt, section, label=None, drop_superseded=False):
     block = txt.split(f"## {section}")[1].split("\n## ")[0]
     rows = [(m[0], float(m[2]), float(m[3])) for m in re.findall(r"- (\S+) \(([^)]*)\): reader ([0-9.]+) vs B2 ([0-9.]+)", block)
@@ -258,7 +302,7 @@ def grab(txt, section, label=None, drop_superseded=False):
     return [(rl(n), a, b) for n, a, b in rows]
 
 
-def fig4():
+def readers_controls():
     txt = (RUNS / "confirm_synthetic/CONFIRM_RESULTS.md").read_text()
     var = (RUNS / "confirm_synthetic/VARIANTS_RESULTS.md").read_text()
     sec2 = json.load(open(RUNS / "confirm_synthetic/secondary_results.json"))
@@ -298,11 +342,11 @@ def fig4():
     bx.xaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:.0%}"))
     bx.set_xlabel("Answers unchanged\nwhen the plot is hidden")
     bx.set_title("B  Same Answer without the Plot", y=1.06)
-    save(fig, "fig4_readers_controls")
+    save(fig, "figS1_readers_controls")
 
 
-# ---------------------------------------------------------------- Figure 5: stereotypes
-def fig5(R):
+# ---------------------------------------------------------------- Figure 6: stereotypes
+def stereotypes(R):
     """Most common answer on HEALTHY plots, per plot type and reader.
 
     An answer whose highest probability is shared by two or more states names no single state; it is counted as a
@@ -324,8 +368,8 @@ def fig5(R):
             if cnt[s]:
                 a, c = cnt[s].most_common(1)[0]
                 share[b, i], top[b][i] = c / sum(cnt[s].values()), a
-    fig, ax = plt.subplots(figsize=(W1, 2.6))
-    fig.subplots_adjust(left=.31, right=.995, top=.81, bottom=.01)
+    fig, ax = plt.subplots(figsize=(3.4, 2.05))
+    fig.subplots_adjust(left=.318, right=.995, top=.865, bottom=.005)
     for b in range(9):
         for i in range(len(names)):
             if np.isnan(share[b, i]):
@@ -334,26 +378,25 @@ def fig5(R):
             if top[b][i] == "tie":  # no single answer: hatched, neutral
                 ax.add_patch(Rectangle((i - .5, b - .5), 1, 1, fc="white", ec="#c4c4c4", lw=0, hatch="//////"))
                 ax.add_patch(Rectangle((i - .5, b - .5), 1, 1, fill=False, ec="white", lw=1.2))
-                ax.text(i, b, f"Tie\n{share[b, i]:.0%}", ha="center", va="center", fontsize=5.6, color=INK2,
+                ax.text(i, b, f"Tie\n{share[b, i]:.0%}", ha="center", va="center", fontsize=6.1, color=INK2,
                         linespacing=1.1, bbox=dict(fc="white", ec="none", pad=.4))
                 continue
             healthy = top[b][i] == "healthy"
             fc = MAP["blind"] if healthy else ORANGES((share[b, i] - .5) / .5)
             ax.add_patch(Rectangle((i - .5, b - .5), 1, 1, fc=fc, ec="white", lw=1.2))
-            ax.text(i, b, f"{FSHORT[top[b][i]]}\n{share[b, i]:.0%}", ha="center", va="center", fontsize=5.6,
+            ax.text(i, b, f"{FSHORT[top[b][i]]}\n{share[b, i]:.0%}", ha="center", va="center", fontsize=6.1,
                     color=INK2 if healthy else INK, linespacing=1.1)
     ax.set_xlim(-.5, len(names) - .5)
     ax.set_ylim(8.5, -.5)
-    ax.set_xticks(range(len(names)), [rl(n).replace(" ", "\n", 1) for n in names], fontsize=5.8)
+    ax.set_xticks(range(len(names)), [rl(n).replace("-VL ", "-\nVL ") if "-VL " in rl(n) else rl(n).replace(" ", "\n", 1) for n in names], fontsize=6.0)
     ax.xaxis.tick_top()
-    ax.set_yticks(range(9), [PLAB[s] for s in SPEC], fontsize=6.3)
+    ax.set_yticks(range(9), [PLAB[s] for s in SPEC], fontsize=6.4)
     clean_heatmap(ax)
-    heading(fig, "Most Common Reader Answer on Healthy Models", y=.955)
-    save(fig, "fig5_stereotypes")
+    save(fig, "fig6_stereotypes")
 
 
-# ---------------------------------------------------------------- Figure 6: positive control and value probe
-def fig6():
+# ---------------------------------------------------------------- Figure 7: positive control and value probe
+def positive_probe():
     P = json.load(open(RUNS / "positive/positive_results.json"))
     names = sorted({k.split("|")[0] for k in P["positive"]}, key=rorder)
     fig, (ax, bx, cx) = plt.subplots(1, 3, figsize=(W2, 2.0), gridspec_kw=dict(width_ratios=[2.3, 1, 1], wspace=.12))
@@ -399,11 +442,11 @@ def fig6():
     cx.set_title("C  Overfitting Detected\n     from Own Readings", y=1.3)
     ax.legend(handles=[Patch(fill=False, ec=INK, lw=1.1, label="Detected (AUC ≥ 0.80) and named (≥ 50%)")],
               loc="upper left", bbox_to_anchor=(0, -.02), borderaxespad=0, handlelength=1.4)
-    save(fig, "fig6_positive_probe")
+    save(fig, "fig7_positive_probe")
 
 
-# ---------------------------------------------------------------- Figure 7: real-world check
-def fig7():
+# ---------------------------------------------------------------- Figure S2: real-world check
+def realworld():
     T = json.load(open(RUNS / "realworld/transfer.json"))
     W = json.load(open(RUNS / "realworld/realworld_results.json"))
     F = RUNS / "realworld/frontier/realworld_results.json"  # frontier reader, added after the confirmatory run
@@ -443,11 +486,11 @@ def fig7():
     bx.xaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:.0%}"))
     bx.set_xlabel(f"Share of the {len(T)} case–plot pairs where\nthe real failure is detected (AUC ≥ 0.70)")
     bx.set_title("B  Detection of Real Failures by the Readers", y=1.3)
-    save(fig, "fig7_realworld")
+    save(fig, "figS2_realworld")
 
 
 # ---------------------------------------------------------------- Figure 8: read then reason
-def fig8():
+def read_then_reason():
     """Read-then-reason vs direct diagnosis on the same synthetic core models."""
     V = json.load(open(RUNS / "confirm_synthetic/rtr_values.json"))
     R = json.load(open(RUNS / "confirm_synthetic/rtr_results.json"))
@@ -497,8 +540,8 @@ def fig8():
     save(fig, "fig8_read_then_reason")
 
 
-# ---------------------------------------------------------------- Figure 9: plot sets and readers
-def fig9():
+# ---------------------------------------------------------------- Figure 4: plot sets and readers
+def sets_and_readers():
     """(a) What sets of plots carry (multi-plot benchmark). (b) From chance toward the ceiling: separating reading from
     reasoning, combining plots, reader-specific rules, machine-reader designs (same held-out synthetic core models)."""
     import rtr
@@ -601,14 +644,32 @@ def fig9():
     bx.set_ylim(0, .85)
     bx.set_ylabel("Balanced diagnosis accuracy")
     bx.set_title("B  AI Readers: Direct Diagnosis vs. Reading + Rule")
-    save(fig, "fig9_sets_and_readers")
+    save(fig, "fig4_sets_and_readers")
+
+
+# ---------------------------------------------------------------- Figure 9: the Plot Evidence Explorer
+def explorer():
+    """Numbered callouts on a screenshot of the explorer (miscalibration on the reliability diagram, synthetic data, strong
+    severity). The screenshot shows two of its panels with the help text hidden."""
+    k = 2640 / 1308  # screenshot pixels per CSS pixel
+    im = Image.open(HERE / "explorer_capture.png").convert("RGB").crop((0, 0, 2640, int(1944 * k)))
+    w, h = im.size
+    callouts = {1: (75, 455), 2: (1040, 50), 3: (240, 760), 4: (1190, 760), 5: (500, 1289)}  # CSS pixels
+    fig = plt.figure(figsize=(3.49, 3.49 * h / w))
+    ax = fig.add_axes([0, 0, 1, 1])
+    ax.imshow(im)
+    ax.axis("off")
+    for n, (x, y) in callouts.items():
+        ax.add_patch(plt.Circle((x * k, y * k), 22 * k, fc=INK, ec="white", lw=.8, zorder=5))
+        ax.text(x * k, (y + 1) * k, str(n), ha="center", va="center", color="white", fontsize=6.5, fontweight="bold", zorder=6)
+    save(fig, "fig9_explorer", tight=False, dpi=600)
 
 
 if __name__ == "__main__":
     S, M = Run(RUNS / "confirm_synthetic"), Run(RUNS / "confirm_magic")
     runs = [("Synthetic Data", S), ("Real Data (MagicTelescope)", M)]
-    only = set(sys.argv[1:])  # optional: figure numbers to draw, e.g. `python make_figures.py 1 5`
-    for k, fn in ((1, lambda: fig1(runs)), (2, lambda: fig2(runs)), (3, fig3), (4, fig4), (5, lambda: fig5(S)), (6, fig6),
-                  (7, fig7), (8, fig8), (9, fig9)):
-        if not only or str(k) in only:
-            fn()
+    FIGURES = {"1": nine_plots, "2": lambda: evidential_map(runs), "3": lambda: diagnosis_by_plot(runs), "4": sets_and_readers,
+               "5": design_variants, "6": lambda: stereotypes(S), "7": positive_probe, "8": read_then_reason, "9": explorer,
+               "S1": readers_controls, "S2": realworld}
+    for name in sys.argv[1:] or FIGURES:  # optional: the figures to draw
+        FIGURES[name.upper()]()
