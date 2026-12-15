@@ -76,7 +76,7 @@ sources, H7–H8 on simulated data.
 | H5 | Every AI reader diagnoses worse than the image benchmark B2 on the same items | **Supported** for all five readers on both sources |
 | H6 | On healthy models, a reader's answer depends on the plot type ("overfitting" on healthy loss curves) | **Supported** for all five readers on both sources |
 | H7 | Readers stay below B2 (a) with one labelled example per state and (b) with the plotted values given as text | **Supported** for the three control readers |
-| H8 | Companion views raise the benchmark (a) but not the readers (b); evidence badges steer readers' answers (c) | **Not supported**: (a) holds on all five plots, (b) for 3 of 4 readers, (c) for 2 of 4 |
+| H8 | Companion views raise the benchmark (a) and leave the readers unchanged (b); evidence badges steer readers' answers (c) | **Not supported**: (a) holds on all five plots, (b) for 3 of 4 readers, (c) for 2 of 4 |
 
 All directional tests survive Holm correction. Report: [`CONFIRM_RESULTS.md`](code/runs/confirm_synthetic/CONFIRM_RESULTS.md),
 [`HOLM.md`](code/runs/confirm_synthetic/HOLM.md).
@@ -149,7 +149,8 @@ code/
   runs/                      results: every reader answer, benchmark result and report (images are not stored)
 figures/                     figures 1–9 (numbered as in the project report) and S1–S2 as PDF and PNG (make_figures.py);
                              explorer_capture.png is the screenshot used in figure 9
-hpc/                         Slurm jobs: bundle builder, job generator, launcher, vLLM reader, image benchmarks B2/B3
+hpc/                         Slurm jobs: environment setup, bundle builder, job generator, launcher, vLLM reader,
+                             image benchmarks B2/B3
 requirements.txt             tested versions
 ```
 
@@ -301,11 +302,11 @@ briefly before answering (effort "low") and takes no temperature setting.
 | Which of two plots fails, real data | 0.50–0.52 | 0.55 [0.51, 0.58] | 0.78 |
 | Real-world cases: case–plot pairs where the failure is detected | 7–17% | 64% | 57–59% |
 
-The frontier model is better than the open readers and succeeds mainly on textbook cases (overfitting on loss curves,
-AUC 0.93), but its diagnosis on controlled plots stays far below the benchmark, and it shows the same plot-type
-stereotype (39% of healthy simulated loss curves called "overfitting"). On the real-world cases it detects the
-failure in more case–plot pairs than the synthetic-trained benchmark (64% vs 57%), with false alarms on 40% of
-the controls. Reports: [`code/runs/FRONTIER_RESULTS.md`](code/runs/FRONTIER_RESULTS.md),
+The frontier model is better than the open readers on the simpler tasks. In the healthy-vs-failing task it does best on
+overfitting on loss curves (AUC 0.93 simulated, 0.91 real) and on distribution shift (mean AUC 0.75 and 0.70), but its
+7-way diagnosis stays near chance and far below the benchmark. It shows a weaker form of the plot-type bias (39% of
+healthy simulated loss curves called "overfitting"). On the real-world cases it detects the failure in 64% of case–plot
+pairs, with false alarms on 40% of the controls. Reports: [`code/runs/FRONTIER_RESULTS.md`](code/runs/FRONTIER_RESULTS.md),
 [`realworld/frontier/REALWORLD_RESULTS.md`](code/runs/realworld/frontier/REALWORLD_RESULTS.md).
 
 ### Mixed-effects model
@@ -347,7 +348,9 @@ dataset without it (5 further cases failed their pre-set verification and are ex
 whether a plot detects the real failure in 71% of 234 case–plot pairs (72% with counts as proportions; Cohen's κ 0.39,
 against 57% for always predicting "detectable"). The open readers detect the real failure in 7–17% of case–plot pairs
 (benchmark 57–59%), name it on its textbook plot in 25–58% of failing models, and raise false alarms on 66–89% of the
-controls; Claude Opus 5.5 (exploratory) detects 64%, names 72% and raises false alarms on 40%. A false alarm is a top
+controls; Claude Opus 5.5 (exploratory) detects 64%, names 72% and raises false alarms on 40%. Detection here uses the
+probability a reader gives to the recreated failure, as the benchmark does; in the controlled study it is the total
+probability given to any failure. A false alarm is a top
 answer that matches no condition measured in that control model: controls are not all healthy, since 284 of the 520
 carry a measured condition, mostly the dataset's natural class imbalance. Reports: [`realworld/report.md`](code/runs/realworld/report.md),
 [`TRANSFER.md`](code/runs/realworld/TRANSFER.md), [`REALWORLD_RESULTS.md`](code/runs/realworld/REALWORLD_RESULTS.md).
@@ -370,7 +373,7 @@ Figures 1–9 are numbered as in the project report.
 
 | Figure | What it shows |
 |---|---|
-| [1](figures/fig1_nine_plots.png) | The nine diagnostic plots, for one held-out healthy model, as the AI readers saw them |
+| [1](figures/fig1_nine_plots.png) | The nine diagnostic plots, for one held-out healthy model, drawn as for the AI readers |
 | [2](figures/fig2_evidential_map.png) | Evidential map: detection AUC and label of every failure × plot cell, both data sources |
 | [3](figures/fig3_diagnosis_by_plot.png) | Diagnosis accuracy of each single plot vs. the full model state and the AI readers |
 | [4](figures/fig4_sets_and_readers.png) | Diagnosis from sets of plots; readers from direct diagnosis to reading + rule (unusable direct answers count as wrong) |
@@ -446,8 +449,8 @@ formative review is five written responses, not observed sessions.
 This project was developed for the course Visualization for Machine Learning (DS-GA 3001) at New York University,
 Fall 2026.
 
-**Authors:** Akhilesh Vangala, Sanvi Jagtap, Lucas Yao.
+**Authors:** Akhilesh Vangala, Lucas Yao, Sanvi Jagtap.
 
 ## License
 
-Code: MIT, © 2026 Akhilesh Vangala, Sanvi Jagtap, Lucas Yao ([`LICENSE`](LICENSE)). Plot dataset release: CC BY 4.0.
+Code: MIT, © 2026 Akhilesh Vangala, Lucas Yao, Sanvi Jagtap ([`LICENSE`](LICENSE)). Plot dataset release: CC BY 4.0.
